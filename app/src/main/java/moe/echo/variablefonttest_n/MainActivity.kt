@@ -4,20 +4,42 @@ import android.content.Intent
 import android.os.Build
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.LinearLayout
+import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.constraintlayout.widget.ConstraintSet
+import androidx.constraintlayout.widget.Guideline
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
-import androidx.fragment.app.FragmentContainerView
 import androidx.preference.PreferenceManager
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.color.DynamicColors
+import kotlin.math.abs
 
 class MainActivity : AppCompatActivity() {
+
+    private var wideLayout = false
+    private var splitRatio = 0.5f
+    private var dividerDragging = false
+    private var dividerDownRawX = 0f
+
+    private lateinit var mainLayout: ConstraintLayout
+    private lateinit var splitGuideline: Guideline
+    private lateinit var splitDivider: View
+
+    private val dividerLongPress = Runnable {
+        dividerDragging = true
+        splitDivider.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             DynamicColors.applyToActivityIfAvailable(this)
@@ -35,6 +57,18 @@ class MainActivity : AppCompatActivity() {
 
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        wideLayout = isWideScreen()
+        splitRatio = PreferenceManager.getDefaultSharedPreferences(this)
+            .getFloat(Constants.PREF_SPLIT_RATIO, 0.5f)
+            .coerceIn(1f / 3f, 2f / 3f)
+        mainLayout = findViewById(R.id.main_layout)
+        splitGuideline = findViewById(R.id.split_guideline)
+        splitDivider = findViewById(R.id.split_divider)
+        if (wideLayout) {
+            applyWideLayout()
+            setupDividerDrag()
+        }
 
         // ── 处理外部文件管理器打开字体文件 Intent ──
         if (intent?.action == Intent.ACTION_VIEW && intent.data != null) {
@@ -108,21 +142,24 @@ class MainActivity : AppCompatActivity() {
             ViewCompat.setOnApplyWindowInsetsListener(this) { v, windowInsets ->
                 val insets = WindowInsetsUtil.safeDrawing(windowInsets)
 
-                v.updatePadding(top = insets.top, left = insets.left, right = insets.right)
+                v.updatePadding(top = insets.top)
 
                 windowInsets
             }
         }
 
-        val mainContainer: FragmentContainerView? = findViewById(R.id.main_container)
-        if (mainContainer != null) {
-            ViewCompat.setOnApplyWindowInsetsListener(mainContainer) { v, windowInsets ->
-                val insets = WindowInsetsUtil.safeDrawing(windowInsets)
+        val optionsContainer = findViewById<View>(R.id.options_fragment)
+        val previewContainer = findViewById<View>(R.id.preview_container)
+        ViewCompat.setOnApplyWindowInsetsListener(mainLayout) { v, windowInsets ->
+            val insets = WindowInsetsUtil.safeDrawing(windowInsets)
 
-                v.updatePadding(left = insets.left, right = insets.right)
+            v.updatePadding(left = insets.left, right = insets.right)
+            // 宽屏右侧配置区与左侧 TitleBar 都从状态栏下方开始；
+            // 左侧预览填满剩余高度时，底部也要避开导航栏。
+            optionsContainer?.updatePadding(top = if (wideLayout) insets.top else 0)
+            previewContainer?.updatePadding(bottom = if (wideLayout) insets.bottom else 0)
 
-                windowInsets
-            }
+            windowInsets
         }
 
         // ── Toolbar 菜单：仅操作 toolbar.menu，不使用 onCreateOptionsMenu ──
@@ -188,4 +225,153 @@ class MainActivity : AppCompatActivity() {
     // 原因：MaterialToolbar 的 app:menu 由 Toolbar 自行 inflate，
     // onCreateOptionsMenu 会创建第二个独立 Menu 实例，
     // 导致 checkbox 状态写入错误的 Menu 对象。
+
+    private fun isWideScreen(): Boolean {
+        val config = resources.configuration
+        return config.screenWidthDp >= config.screenHeightDp
+    }
+
+    /**
+     * 宽屏：左侧 TitleBar + 预览，右侧配置区；中间 guideline 以 splitRatio 分割。
+     */
+    private fun applyWideLayout() {
+        splitGuideline.setGuidelinePercent(splitRatio)
+        splitDivider.visibility = View.VISIBLE
+        splitDivider.bringToFront()
+
+        val previewInner = findViewById<View>(R.id.preview_inner)
+        val previewInput = findViewById<View>(R.id.preview_input_layout)
+        val previewEdit = findViewById<View>(R.id.preview_content)
+
+        previewInner.layoutParams = previewInner.layoutParams.apply {
+            height = ViewGroup.LayoutParams.MATCH_PARENT
+        }
+        previewInput.layoutParams = (previewInput.layoutParams as LinearLayout.LayoutParams).apply {
+            height = 0
+            weight = 1f
+        }
+        previewEdit.layoutParams = previewEdit.layoutParams.apply {
+            height = ViewGroup.LayoutParams.MATCH_PARENT
+        }
+
+        ConstraintSet().apply {
+            clone(mainLayout)
+            connect(
+                R.id.app_bar_layout, ConstraintSet.TOP,
+                ConstraintSet.PARENT_ID, ConstraintSet.TOP
+            )
+            connect(
+                R.id.app_bar_layout, ConstraintSet.START,
+                ConstraintSet.PARENT_ID, ConstraintSet.START
+            )
+            connect(
+                R.id.app_bar_layout, ConstraintSet.END,
+                R.id.split_guideline, ConstraintSet.START
+            )
+
+            connect(
+                R.id.preview_container, ConstraintSet.TOP,
+                R.id.app_bar_layout, ConstraintSet.BOTTOM
+            )
+            connect(
+                R.id.preview_container, ConstraintSet.START,
+                ConstraintSet.PARENT_ID, ConstraintSet.START
+            )
+            connect(
+                R.id.preview_container, ConstraintSet.END,
+                R.id.split_guideline, ConstraintSet.START
+            )
+            connect(
+                R.id.preview_container, ConstraintSet.BOTTOM,
+                ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM
+            )
+            constrainHeight(R.id.preview_container, 0)
+
+            connect(
+                R.id.split_divider, ConstraintSet.TOP,
+                ConstraintSet.PARENT_ID, ConstraintSet.TOP
+            )
+            connect(
+                R.id.split_divider, ConstraintSet.BOTTOM,
+                ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM
+            )
+            connect(
+                R.id.split_divider, ConstraintSet.START,
+                R.id.split_guideline, ConstraintSet.START
+            )
+            connect(
+                R.id.split_divider, ConstraintSet.END,
+                R.id.split_guideline, ConstraintSet.END
+            )
+            constrainWidth(R.id.split_divider, dp(24))
+
+            connect(
+                R.id.options_fragment, ConstraintSet.TOP,
+                ConstraintSet.PARENT_ID, ConstraintSet.TOP
+            )
+            connect(
+                R.id.options_fragment, ConstraintSet.BOTTOM,
+                ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM
+            )
+            connect(
+                R.id.options_fragment, ConstraintSet.START,
+                R.id.split_guideline, ConstraintSet.START
+            )
+            connect(
+                R.id.options_fragment, ConstraintSet.END,
+                ConstraintSet.PARENT_ID, ConstraintSet.END
+            )
+            constrainHeight(R.id.options_fragment, 0)
+            applyTo(mainLayout)
+        }
+    }
+
+    /**
+     * 宽屏分隔线：长按后进入拖动，左右移动到 1/3~2/3，松手持久化比例。
+     */
+    private fun setupDividerDrag() {
+        val touchSlop = ViewConfiguration.get(this).scaledTouchSlop
+        splitDivider.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    dividerDownRawX = event.rawX
+                    dividerDragging = false
+                    v.isPressed = true
+                    v.postDelayed(dividerLongPress, ViewConfiguration.getLongPressTimeout().toLong())
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (dividerDragging) {
+                        updateSplitFromRawX(event.rawX)
+                    } else if (abs(event.rawX - dividerDownRawX) > touchSlop) {
+                        v.removeCallbacks(dividerLongPress)
+                        v.isPressed = false
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    v.removeCallbacks(dividerLongPress)
+                    v.isPressed = false
+                    if (dividerDragging) {
+                        dividerDragging = false
+                        PreferenceManager.getDefaultSharedPreferences(this).edit()
+                            .putFloat(Constants.PREF_SPLIT_RATIO, splitRatio)
+                            .apply()
+                    }
+                }
+            }
+            true
+        }
+    }
+
+    private fun updateSplitFromRawX(rawX: Float) {
+        val location = IntArray(2)
+        mainLayout.getLocationOnScreen(location)
+        val contentWidth = mainLayout.width - mainLayout.paddingLeft - mainLayout.paddingRight
+        if (contentWidth <= 0) return
+        val x = rawX - location[0] - mainLayout.paddingLeft
+        splitRatio = (x / contentWidth).coerceIn(1f / 3f, 2f / 3f)
+        splitGuideline.setGuidelinePercent(splitRatio)
+        mainLayout.requestLayout()
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }

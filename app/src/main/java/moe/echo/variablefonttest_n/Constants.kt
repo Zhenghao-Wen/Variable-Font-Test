@@ -53,6 +53,9 @@ object Constants {
     // ── Keep params on launch toggle ──
     const val PREF_KEEP_PARAMS = "keep_params_on_launch"
     const val PREF_CUSTOM_PREFS_META = "custom_prefs_metadata"
+
+    // ── 宽屏左右分栏比例（0.333~0.667，默认 0.5）──
+    const val PREF_SPLIT_RATIO = "wide_split_ratio"
     
     // ── Cached font URI（记录 cacheDir/imported_font.bin 对应哪个 URI）──
     const val PREF_CACHED_FONT_URI = "cached_font_uri"

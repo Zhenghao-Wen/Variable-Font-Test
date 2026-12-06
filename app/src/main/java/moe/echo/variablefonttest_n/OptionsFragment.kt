@@ -614,6 +614,10 @@ class OptionsFragment : PreferenceFragmentCompat() {
     private fun featureDisplayName(key: String): String? =
         fontFeatureNames[key] ?: OtFeatureNames.friendlyName(requireContext(), key)
 
+    /** 预览输入框现在与配置区同属 Activity，直接按 id 查找。 */
+    private fun previewEditText(): EditText? = activity?.findViewById(R.id.preview_content)
+
+
     /** 字体切换后刷新自定义特性条目的描述（ssXX / cvXX 可能需要改用字体自带名称）。 */
     private fun updateCustomFeatureDescriptions() {
         val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
@@ -845,8 +849,7 @@ class OptionsFragment : PreferenceFragmentCompat() {
         // Pair options and typefaces
         val valueToTypeface = fontFamilyValues.zip(fontFamilyList).toMap()
 
-        val previewContent: EditText? =
-            parentFragment?.view?.findViewById(R.id.preview_content)
+        val previewContent: EditText? = previewEditText()
 
         // ── 监听预览文本变化并持久化 ──
         previewContent?.addTextChangedListener(object : android.text.TextWatcher {
@@ -1479,7 +1482,7 @@ class OptionsFragment : PreferenceFragmentCompat() {
         }
 
         activity?.runOnUiThread {
-            val previewContent: EditText? = parentFragment?.view?.findViewById(R.id.preview_content)
+            val previewContent: EditText? = previewEditText()
 
             var permissionLost = false
             val fontFile = try {
@@ -1505,7 +1508,7 @@ class OptionsFragment : PreferenceFragmentCompat() {
                     findPreference<Preference>(Constants.PREF_CUSTOM_FONT)?.isVisible = false
                     findPreference<EditTextPreference>(Constants.PREF_TTC_INDEX)?.isVisible = false
 
-                    val preview = parentFragment?.view?.findViewById<EditText>(R.id.preview_content)
+                    val preview = previewEditText()
                     preview?.typeface = Typeface.DEFAULT
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                         preview?.fontVariationSettings = fontVariationSettings.toFeatures()
@@ -1756,7 +1759,7 @@ class OptionsFragment : PreferenceFragmentCompat() {
                                 context = requireContext(), preferences = category,
                                 setSetting = { tagName, value ->
                                     fontVariationSettings[tagName] = value
-                                    val preview = parentFragment?.view?.findViewById<EditText>(R.id.preview_content)
+                                    val preview = previewEditText()
                                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                                         preview?.fontVariationSettings = fontVariationSettings.toFeatures()
                                     }
@@ -1782,7 +1785,7 @@ class OptionsFragment : PreferenceFragmentCompat() {
                                 context = requireContext(), preferences = category,
                                 setSetting = { tagName, value ->
                                     fontFeatureSettings[tagName] = value
-                                    val preview = parentFragment?.view?.findViewById<EditText>(R.id.preview_content)
+                                    val preview = previewEditText()
                                     preview?.fontFeatureSettings = fontFeatureSettings.toFeatures()
                                     persistSettings()
                                 },

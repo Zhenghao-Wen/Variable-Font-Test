@@ -10,7 +10,8 @@
         android:theme="@style/Theme.VariableFontTest"
         android:enableOnBackInvokedCallback="true">
         <activity android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:resizeableActivity="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
