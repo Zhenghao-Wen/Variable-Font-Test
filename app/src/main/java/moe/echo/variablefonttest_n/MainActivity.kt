@@ -11,7 +11,6 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.EditText
-import android.widget.LinearLayout
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.constraintlayout.widget.Guideline
@@ -38,7 +37,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var splitDivider: View
     private lateinit var horizontalDivider: View
     private lateinit var previewContainer: View
-    private lateinit var previewInner: View
+    private lateinit var previewInner: ConstraintLayout
     private lateinit var previewInput: View
     private lateinit var previewEdit: EditText
 
@@ -341,10 +340,7 @@ class MainActivity : AppCompatActivity() {
         previewInner.layoutParams = previewInner.layoutParams.apply {
             this.height = ViewGroup.LayoutParams.MATCH_PARENT
         }
-        previewInput.layoutParams = (previewInput.layoutParams as LinearLayout.LayoutParams).apply {
-            this.height = ViewGroup.LayoutParams.MATCH_PARENT
-            weight = 0f
-        }
+        setPreviewInputFill(true)
         previewEdit.layoutParams = previewEdit.layoutParams.apply {
             this.height = ViewGroup.LayoutParams.MATCH_PARENT
         }
@@ -360,15 +356,45 @@ class MainActivity : AppCompatActivity() {
         previewInner.layoutParams = previewInner.layoutParams.apply {
             height = ViewGroup.LayoutParams.WRAP_CONTENT
         }
-        previewInput.layoutParams = (previewInput.layoutParams as LinearLayout.LayoutParams).apply {
-            height = ViewGroup.LayoutParams.WRAP_CONTENT
-            weight = 0f
-        }
+        setPreviewInputFill(false)
         previewEdit.layoutParams = previewEdit.layoutParams.apply {
             height = ViewGroup.LayoutParams.WRAP_CONTENT
         }
         previewContainer.requestLayout()
         previewEdit.post { refreshPortraitMetrics() }
+    }
+
+    /** fill=true 时让 TextInputLayout 在 preview_inner 中上下撑满；false 时按内容 wrap。 */
+    private fun setPreviewInputFill(fill: Boolean) {
+        ConstraintSet().apply {
+            clone(previewInner)
+            connect(
+                R.id.preview_input_layout, ConstraintSet.START,
+                ConstraintSet.PARENT_ID, ConstraintSet.START
+            )
+            connect(
+                R.id.preview_input_layout, ConstraintSet.END,
+                ConstraintSet.PARENT_ID, ConstraintSet.END
+            )
+            connect(
+                R.id.preview_input_layout, ConstraintSet.TOP,
+                ConstraintSet.PARENT_ID, ConstraintSet.TOP
+            )
+            if (fill) {
+                connect(
+                    R.id.preview_input_layout, ConstraintSet.BOTTOM,
+                    ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM
+                )
+                constrainHeight(R.id.preview_input_layout, 0)
+            } else {
+                clear(R.id.preview_input_layout, ConstraintSet.BOTTOM)
+                constrainHeight(
+                    R.id.preview_input_layout,
+                    ConstraintSet.WRAP_CONTENT
+                )
+            }
+            applyTo(previewInner)
+        }
     }
 
     private fun isWideScreen(): Boolean {
@@ -386,16 +412,10 @@ class MainActivity : AppCompatActivity() {
 
         horizontalDivider.visibility = View.GONE
         previewEdit.maxHeight = Int.MAX_VALUE
-        // 宽屏下让文本框边框贴住左侧面板四边，去掉预览区内部留白。
-        previewInner.setPadding(0, 0, 0, 0)
-
         previewInner.layoutParams = previewInner.layoutParams.apply {
             height = ViewGroup.LayoutParams.MATCH_PARENT
         }
-        previewInput.layoutParams = (previewInput.layoutParams as LinearLayout.LayoutParams).apply {
-            height = ViewGroup.LayoutParams.MATCH_PARENT
-            weight = 0f
-        }
+        setPreviewInputFill(true)
         previewEdit.layoutParams = previewEdit.layoutParams.apply {
             height = ViewGroup.LayoutParams.MATCH_PARENT
         }
