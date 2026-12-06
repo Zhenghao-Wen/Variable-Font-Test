@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.EditText
 import android.widget.LinearLayout
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintSet
@@ -18,6 +19,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import androidx.core.widget.doAfterTextChanged
 import androidx.preference.PreferenceManager
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.MaterialToolbar
@@ -34,6 +36,23 @@ class MainActivity : AppCompatActivity() {
     private lateinit var mainLayout: ConstraintLayout
     private lateinit var splitGuideline: Guideline
     private lateinit var splitDivider: View
+    private lateinit var horizontalDivider: View
+    private lateinit var previewContainer: View
+    private lateinit var previewInner: View
+    private lateinit var previewInput: View
+    private lateinit var previewEdit: EditText
+
+    private var portraitDividerDragging = false
+    private var portraitDividerDownRawY = 0f
+    private var portraitDragStartHeight = 0
+    private var portraitDragMaxHeight = 0
+    private var previewManualHeight: Int? = null
+    private var previewAutoMaxHeight = 0
+
+    private val portraitDividerLongPress = Runnable {
+        portraitDividerDragging = true
+        horizontalDivider.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+    }
 
     private val dividerLongPress = Runnable {
         dividerDragging = true
@@ -65,9 +84,16 @@ class MainActivity : AppCompatActivity() {
         mainLayout = findViewById(R.id.main_layout)
         splitGuideline = findViewById(R.id.split_guideline)
         splitDivider = findViewById(R.id.split_divider)
+        horizontalDivider = findViewById(R.id.horizontal_divider)
+        previewContainer = findViewById(R.id.preview_container)
+        previewInner = findViewById(R.id.preview_inner)
+        previewInput = findViewById(R.id.preview_input_layout)
+        previewEdit = findViewById(R.id.preview_content)
         if (wideLayout) {
             applyWideLayout()
             setupDividerDrag()
+        } else {
+            setupPortraitResize()
         }
 
         // ── 处理外部文件管理器打开字体文件 Intent ──
@@ -157,7 +183,7 @@ class MainActivity : AppCompatActivity() {
             // 宽屏右侧配置区与左侧 TitleBar 都从状态栏下方开始；
             // 左侧预览填满剩余高度时，底部也要避开导航栏。
             optionsContainer?.updatePadding(top = if (wideLayout) insets.top else 0)
-            previewContainer?.updatePadding(bottom = if (wideLayout) insets.bottom else 0)
+            if (!wideLayout) previewEdit.post { refreshPortraitMetrics() }
 
             windowInsets
         }
@@ -226,6 +252,128 @@ class MainActivity : AppCompatActivity() {
     // onCreateOptionsMenu 会创建第二个独立 Menu 实例，
     // 导致 checkbox 状态写入错误的 Menu 对象。
 
+    private fun setupPortraitResize() {
+        horizontalDivider.visibility = View.VISIBLE
+        previewEdit.doAfterTextChanged {
+            previewEdit.post { refreshPortraitMetrics() }
+        }
+        mainLayout.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob ->
+            if (r - l != or - ol || b - t != ob - ot) {
+                previewEdit.post { refreshPortraitMetrics() }
+            }
+        }
+        previewContainer.post { refreshPortraitMetrics() }
+
+        val touchSlop = ViewConfiguration.get(this).scaledTouchSlop
+        horizontalDivider.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    portraitDividerDownRawY = event.rawY
+                    portraitDividerDragging = false
+                    portraitDragStartHeight = previewContainer.height
+                    portraitDragMaxHeight = maxOf(previewAutoMaxHeight, previewContainer.height)
+                    v.isPressed = true
+                    v.postDelayed(portraitDividerLongPress, ViewConfiguration.getLongPressTimeout().toLong())
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (portraitDividerDragging) {
+                        val target = (portraitDragStartHeight + (event.rawY - portraitDividerDownRawY))
+                            .toInt()
+                            .coerceIn(0, portraitDragMaxHeight)
+                        applyPreviewFixedHeight(target)
+                    } else if (abs(event.rawY - portraitDividerDownRawY) > touchSlop) {
+                        v.removeCallbacks(portraitDividerLongPress)
+                        v.isPressed = false
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    v.removeCallbacks(portraitDividerLongPress)
+                    v.isPressed = false
+                    if (portraitDividerDragging) {
+                        portraitDividerDragging = false
+                        if (previewContainer.height >= portraitDragMaxHeight) {
+                            applyPreviewAutoHeight()
+                        }
+                    }
+                }
+            }
+            true
+        }
+    }
+
+    /**
+     * 长屏下按文字自然高度布局；当预览区会挤占配置区超过 2/3 屏高时，
+     * 把 EditText 的最大高度限制为剩余的 2/3，框内滚动。
+     * 同时记录当前自动高度，作为分隔线拖动的最大范围。
+     */
+    private fun refreshPortraitMetrics() {
+        if (wideLayout) return
+        val rootHeight = mainLayout.height - mainLayout.paddingTop - mainLayout.paddingBottom
+        if (rootHeight <= 0 || previewInput.height <= 0 || previewEdit.height <= 0) {
+            return
+        }
+        val appBar = findViewById<AppBarLayout>(R.id.app_bar_layout)
+        val minOptions = (rootHeight / 3f).toInt()
+        val cap = (rootHeight - appBar.height - horizontalDivider.height - minOptions)
+            .coerceAtLeast(0)
+        val overhead = (previewInput.height - previewEdit.height) +
+            previewInner.paddingTop + previewInner.paddingBottom
+        val maxEditHeight = (cap - overhead).coerceAtLeast(1)
+
+        if (previewManualHeight == null) {
+            if (previewEdit.maxHeight != maxEditHeight) {
+                previewEdit.maxHeight = maxEditHeight
+                previewEdit.requestLayout()
+            }
+            previewContainer.post {
+                if (!wideLayout && previewManualHeight == null) {
+                    previewAutoMaxHeight = previewContainer.height
+                }
+            }
+        } else {
+            // 手动拖动后文字量变化：只更新拖动上限，当前高度保持用户选择。
+            previewAutoMaxHeight = maxOf(previewAutoMaxHeight, previewContainer.height)
+        }
+    }
+
+    private fun applyPreviewFixedHeight(height: Int) {
+        previewManualHeight = height
+        previewContainer.layoutParams = previewContainer.layoutParams.apply {
+            this.height = height
+        }
+        previewInner.layoutParams = previewInner.layoutParams.apply {
+            this.height = ViewGroup.LayoutParams.MATCH_PARENT
+        }
+        previewInput.layoutParams = (previewInput.layoutParams as LinearLayout.LayoutParams).apply {
+            this.height = ViewGroup.LayoutParams.MATCH_PARENT
+            weight = 0f
+        }
+        previewEdit.layoutParams = previewEdit.layoutParams.apply {
+            this.height = ViewGroup.LayoutParams.MATCH_PARENT
+        }
+        previewEdit.maxHeight = Int.MAX_VALUE
+        previewContainer.requestLayout()
+    }
+
+    private fun applyPreviewAutoHeight() {
+        previewManualHeight = null
+        previewContainer.layoutParams = previewContainer.layoutParams.apply {
+            height = ViewGroup.LayoutParams.WRAP_CONTENT
+        }
+        previewInner.layoutParams = previewInner.layoutParams.apply {
+            height = ViewGroup.LayoutParams.WRAP_CONTENT
+        }
+        previewInput.layoutParams = (previewInput.layoutParams as LinearLayout.LayoutParams).apply {
+            height = ViewGroup.LayoutParams.WRAP_CONTENT
+            weight = 0f
+        }
+        previewEdit.layoutParams = previewEdit.layoutParams.apply {
+            height = ViewGroup.LayoutParams.WRAP_CONTENT
+        }
+        previewContainer.requestLayout()
+        previewEdit.post { refreshPortraitMetrics() }
+    }
+
     private fun isWideScreen(): Boolean {
         val config = resources.configuration
         return config.screenWidthDp >= config.screenHeightDp
@@ -239,16 +387,17 @@ class MainActivity : AppCompatActivity() {
         splitDivider.visibility = View.VISIBLE
         splitDivider.bringToFront()
 
-        val previewInner = findViewById<View>(R.id.preview_inner)
-        val previewInput = findViewById<View>(R.id.preview_input_layout)
-        val previewEdit = findViewById<View>(R.id.preview_content)
+        horizontalDivider.visibility = View.GONE
+        previewEdit.maxHeight = Int.MAX_VALUE
+        // 宽屏下让文本框边框贴住左侧面板四边，去掉预览区内部留白。
+        previewInner.setPadding(0, 0, 0, 0)
 
         previewInner.layoutParams = previewInner.layoutParams.apply {
             height = ViewGroup.LayoutParams.MATCH_PARENT
         }
         previewInput.layoutParams = (previewInput.layoutParams as LinearLayout.LayoutParams).apply {
-            height = 0
-            weight = 1f
+            height = ViewGroup.LayoutParams.MATCH_PARENT
+            weight = 0f
         }
         previewEdit.layoutParams = previewEdit.layoutParams.apply {
             height = ViewGroup.LayoutParams.MATCH_PARENT
