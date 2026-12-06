@@ -454,6 +454,43 @@ class MainActivity : AppCompatActivity() {
             constrainHeight(R.id.options_fragment, 0)
             applyTo(mainLayout)
         }
+
+        mainLayout.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            if (wideLayout) previewContainer.post { enforceWidePreviewSize() }
+        }
+        previewContainer.post { enforceWidePreviewSize() }
+    }
+
+    /**
+     * 宽屏兜底：即使 ConstraintLayout 的 0dp 约束没有按预期撑开，
+     * 也直接把预览卡片和 TextInputLayout 设成精确高度，保证边框贴住面板底部。
+     */
+    private fun enforceWidePreviewSize() {
+        if (!wideLayout || mainLayout.height <= 0) return
+        val appBar = findViewById<AppBarLayout>(R.id.app_bar_layout)
+        val paneHeight = mainLayout.height - appBar.bottom
+        if (paneHeight <= 0) return
+
+        val cardParams = previewContainer.layoutParams
+        if (cardParams.height != paneHeight) {
+            cardParams.height = paneHeight
+            (cardParams as? ConstraintLayout.LayoutParams)?.verticalBias = 0f
+            previewContainer.layoutParams = cardParams
+        }
+
+        val inputParams = previewInput.layoutParams
+        val margins = inputParams as? ViewGroup.MarginLayoutParams
+        val verticalMargins = (margins?.topMargin ?: 0) + (margins?.bottomMargin ?: 0)
+        val inputHeight = (paneHeight - verticalMargins).coerceAtLeast(0)
+        if (inputParams.height != inputHeight) {
+            inputParams.height = inputHeight
+            previewInput.layoutParams = inputParams
+        }
+        if (previewEdit.layoutParams.height != ViewGroup.LayoutParams.MATCH_PARENT) {
+            previewEdit.layoutParams = previewEdit.layoutParams.apply {
+                height = ViewGroup.LayoutParams.MATCH_PARENT
+            }
+        }
     }
 
     /**
