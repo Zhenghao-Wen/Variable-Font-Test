@@ -359,8 +359,17 @@ class MainActivity : AppCompatActivity() {
 
     /** fill=true 时让 TextInputLayout 在卡片内撑满；false 时按内容 wrap。 */
     private fun setPreviewInputFill(fill: Boolean) {
+        val targetHeight =
+            if (fill) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
         previewInput.layoutParams = previewInput.layoutParams.apply {
-            height = if (fill) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
+            height = targetHeight
+        }
+        // TextInputLayout 的外框背景实际挂在 EditText 上，而 EditText 又被内部的
+        // inputFrame 包着；只撑高 TextInputLayout 不够，必须让 inputFrame 也一起撑高。
+        (previewEdit.parent as? View)?.let { inputFrame ->
+            inputFrame.layoutParams = inputFrame.layoutParams.apply {
+                height = targetHeight
+            }
         }
     }
 
