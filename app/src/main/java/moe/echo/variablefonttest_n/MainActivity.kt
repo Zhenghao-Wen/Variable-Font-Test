@@ -175,13 +175,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         val optionsContainer = findViewById<View>(R.id.options_fragment)
-        val previewContainer = findViewById<View>(R.id.preview_container)
         ViewCompat.setOnApplyWindowInsetsListener(mainLayout) { v, windowInsets ->
             val insets = WindowInsetsUtil.safeDrawing(windowInsets)
 
             v.updatePadding(left = insets.left, right = insets.right)
-            // 宽屏右侧配置区与左侧 TitleBar 都从状态栏下方开始；
-            // 左侧预览填满剩余高度时，底部也要避开导航栏。
+            // 宽屏右侧配置区与左侧 TitleBar 都从状态栏下方开始。
             optionsContainer?.updatePadding(top = if (wideLayout) insets.top else 0)
             if (!wideLayout) previewEdit.post { refreshPortraitMetrics() }
 
