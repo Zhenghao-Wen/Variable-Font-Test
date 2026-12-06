@@ -331,8 +331,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         } else {
-            // 手动拖动后文字量变化：只更新拖动上限，当前高度保持用户选择。
-            previewAutoMaxHeight = maxOf(previewAutoMaxHeight, previewContainer.height)
+            // 手动拖动后保持用户选择的高度；最大拖动范围保持在进入手动状态前的自动高度。
         }
     }
 
