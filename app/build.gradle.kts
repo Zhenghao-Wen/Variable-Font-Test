@@ -6,7 +6,7 @@ plugins {
 // ── App version name ────────────────────────────────────────────────────────
 // The base version name is still written here in code. The git short commit
 // hash is appended at build time, producing e.g. "4.2-1a2b3d4".
-val baseVersionName = "4.3"
+val baseVersionName = "4.4"
 val gitCommitHash: String = try {
     val process = ProcessBuilder("git", "rev-parse", "--short=7", "HEAD")
         .directory(rootDir)
@@ -27,7 +27,7 @@ android {
         applicationId = "moe.echo.variablefonttest_n"
         minSdk = 21
         targetSdk = 35
-        versionCode = 24
+        versionCode = 25
         versionName = if (gitCommitHash.isEmpty()) baseVersionName else "$baseVersionName-$gitCommitHash"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
