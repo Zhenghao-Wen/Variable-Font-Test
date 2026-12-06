@@ -47,6 +47,18 @@
     java.lang.Object readResolve();
 }
 
+# SliderPreference applies tabular figures to Material Slider's floating label.
+# These private fields/methods are accessed by reflection; keep their names in R8 builds.
+-keepclassmembers class com.google.android.material.slider.BaseSlider {
+    private java.util.List labels;
+}
+-keepclassmembers class com.google.android.material.tooltip.TooltipDrawable {
+    private com.google.android.material.internal.TextDrawableHelper textDrawableHelper;
+}
+-keepclassmembers class com.google.android.material.internal.TextDrawableHelper {
+    public android.text.TextPaint getTextPaint();
+}
+
 # If your project uses WebView with JS, uncomment the following
 # and specify the fully qualified class name to the JavaScript interface
 # class:

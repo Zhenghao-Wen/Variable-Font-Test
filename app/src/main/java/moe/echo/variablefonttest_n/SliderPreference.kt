@@ -1,6 +1,7 @@
 package moe.echo.variablefonttest_n
 
 import android.content.Context
+import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.View
@@ -9,6 +10,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceManager
 import androidx.preference.PreferenceViewHolder
 import com.google.android.material.slider.Slider
+import java.lang.reflect.Field
 import kotlin.math.pow
 
 /**
@@ -217,6 +219,8 @@ class SliderPreference @JvmOverloads constructor(
                 tv.visibility = View.GONE
             }
         }
+
+        applyTabularFiguresToFloatingLabel(s)
     }
 
     /**
@@ -247,6 +251,39 @@ class SliderPreference @JvmOverloads constructor(
         val step = (range / divisions).toFloat()
         val to = (from.toDouble() + step.toDouble() * divisions).toFloat()
         return Triple(from, to, step)
+    }
+
+    /**
+     * 让 Slider 的浮动数值标签使用等宽数字（tnum）。
+     *
+     * Material Slider 没有公开 label 的 TextPaint，只能从 BaseSlider.labels 找到
+     * TooltipDrawable，再取其 TextDrawableHelper 的 Paint。对应字段/方法已加入
+     * proguard-rules.pro 的 keep 列表，避免 R8 重命名后反射失效。
+     */
+    private fun applyTabularFiguresToFloatingLabel(s: Slider) {
+        try {
+            val labels = findField(s, "labels")?.get(s) as? List<*> ?: return
+            labels.forEach { label ->
+                if (label == null) return@forEach
+                val helper = findField(label, "textDrawableHelper")?.get(label) ?: return@forEach
+                val paint = helper.javaClass.getMethod("getTextPaint").invoke(helper) as? Paint
+                    ?: return@forEach
+                paint.fontFeatureSettings = "tnum"
+            }
+        } catch (_: Exception) { }
+    }
+
+    private fun findField(instance: Any, name: String): Field? {
+        var cls: Class<*>? = instance.javaClass
+        while (cls != null) {
+            try {
+                val field = cls.getDeclaredField(name)
+                field.isAccessible = true
+                return field
+            } catch (_: Exception) { }
+            cls = cls.superclass
+        }
+        return null
     }
 
     override fun onSetInitialValue(defaultValue: Any?) {
