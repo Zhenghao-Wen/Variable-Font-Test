@@ -50,6 +50,9 @@ object Constants {
     /** 显示滑块刻度标签（tickVisibilityMode = AUTO_LIMIT / HIDDEN），默认关闭 */
     const val PREF_SHOW_SLIDER_TICKS = "show_slider_ticks"
 
+    // ── About ──
+    const val PREF_ABOUT_VERSION = "appVersion"
+
     // ── Keep params on launch toggle ──
     const val PREF_KEEP_PARAMS = "keep_params_on_launch"
     const val PREF_CUSTOM_PREFS_META = "custom_prefs_metadata"

@@ -1009,6 +1009,12 @@ class OptionsFragment : PreferenceFragmentCompat() {
             true
         }
 
+        // 点击“版本”复制完整 versionName（含 git 短哈希）
+        findPreference<Preference>(Constants.PREF_ABOUT_VERSION)?.setOnPreferenceClickListener {
+            copyAppVersionName()
+            true
+        }
+
         updateMetadataVisibility()
 
         // ── 恢复字号和 TTC 索引（必须在字体加载前，确保 TTC 索引生效）──
@@ -1612,6 +1618,30 @@ class OptionsFragment : PreferenceFragmentCompat() {
             parts += getString(R.string.font_metadata_embedding_bitmap_only)
         }
         return parts.joinToString(" · ")
+    }
+
+    /** 复制当前应用的完整 versionName（如 4.4-1a2b3d4）。 */
+    @Suppress("DEPRECATION")
+    private fun copyAppVersionName() {
+        val context = requireContext()
+        val versionName = try {
+            val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                context.packageManager.getPackageInfo(
+                    context.packageName,
+                    android.content.pm.PackageManager.PackageInfoFlags.of(0)
+                )
+            } else {
+                context.packageManager.getPackageInfo(context.packageName, 0)
+            }
+            info.versionName
+        } catch (_: Exception) {
+            null
+        }
+        if (versionName.isNullOrBlank()) return
+
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.pref_version), versionName))
+        Toast.makeText(context, R.string.font_metadata_copied, Toast.LENGTH_SHORT).show()
     }
 
     private fun showFontMetadataDialog() {
