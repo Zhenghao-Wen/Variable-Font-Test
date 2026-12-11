@@ -85,7 +85,7 @@
     <string name="step_value_too_small">Step value is too small (minimum 0.001)</string>
 
     <!-- Font Metadata -->
-    <string name="font_metadata">View Font Metadata</string>
+    <string name="font_metadata">View Font Properties</string>
     <string name="font_metadata_no_custom_font">Please select a custom font first</string>
     <string name="font_metadata_parse_error">Failed to parse font metadata</string>
     <string name="font_metadata_copied">Copied to clipboard</string>

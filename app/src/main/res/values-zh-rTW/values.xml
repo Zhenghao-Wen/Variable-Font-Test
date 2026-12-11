@@ -78,7 +78,7 @@
     <string name="step_value_too_small">步進值太小（最小 0.001）</string>
 
     <!-- Font Metadata -->
-    <string name="font_metadata">檢視字型中繼資料</string>
+    <string name="font_metadata">檢視字型屬性</string>
     <string name="font_metadata_no_custom_font">請先選擇自訂字型</string>
     <string name="font_metadata_parse_error">字型中繼資料解析失敗</string>
     <string name="font_metadata_copied">已複製到剪貼簿</string>
