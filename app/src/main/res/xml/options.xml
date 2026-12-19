@@ -13,6 +13,7 @@
         <EditTextPreference
             android:key="textSize"
             android:title="@string/text_size"
+            android:icon="@drawable/ic_baseline_format_size_24"
             app:useSimpleSummaryProvider="true"
             android:defaultValue="20"
             android:persistent="false" />
@@ -20,6 +21,7 @@
         <ListPreference
             android:key="fontFamilies"
             android:title="@string/font_family"
+            android:icon="@drawable/ic_baseline_text_fields_24"
             android:defaultValue="default"
             android:entries="@array/font_families"
             android:entryValues="@array/font_family_values"
@@ -30,6 +32,7 @@
             android:key="ttcIndex"
             app:isPreferenceVisible="false"
             android:title="@string/ttc_index"
+            android:icon="@drawable/ic_baseline_format_list_numbered_24"
             app:useSimpleSummaryProvider="true"
             android:defaultValue="0"
             android:persistent="false"
