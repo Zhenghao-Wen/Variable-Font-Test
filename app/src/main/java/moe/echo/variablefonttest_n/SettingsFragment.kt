@@ -12,6 +12,7 @@ import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
+import androidx.preference.SwitchPreferenceCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class SettingsFragment : PreferenceFragmentCompat() {
@@ -28,6 +29,21 @@ class SettingsFragment : PreferenceFragmentCompat() {
             applyAppLanguage(newValue.toString())
             true
         }
+
+        val showValueLabel = findPreference<SwitchPreferenceCompat>(
+            Constants.PREF_SHOW_SLIDER_VALUE_LABEL
+        )
+        val alwaysShowValueLabel = findPreference<SwitchPreferenceCompat>(
+            Constants.PREF_SHOW_SLIDER_VALUE_LABEL_ALWAYS
+        )
+        fun syncAlwaysLabelVisibility() {
+            alwaysShowValueLabel?.isVisible = showValueLabel?.isChecked == true
+        }
+        showValueLabel?.setOnPreferenceChangeListener { _, newValue ->
+            alwaysShowValueLabel?.isVisible = newValue as? Boolean == true
+            true
+        }
+        syncAlwaysLabelVisibility()
     }
 
     override fun onDisplayPreferenceDialog(preference: Preference) {

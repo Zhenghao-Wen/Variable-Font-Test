@@ -64,6 +64,7 @@ class MainActivity : AppCompatActivity() {
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
         val state = listOf(
             prefs.getBoolean(Constants.PREF_SHOW_SLIDER_VALUE_LABEL, true),
+            prefs.getBoolean(Constants.PREF_SHOW_SLIDER_VALUE_LABEL_ALWAYS, false),
             prefs.getBoolean(Constants.PREF_SHOW_SLIDER_TICKS, false),
             prefs.getBoolean(Constants.PREF_USE_LEGACY_SLIDER, false)
         )

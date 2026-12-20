@@ -75,6 +75,7 @@
 
     <!-- Slider display toggles (Toolbar menu) -->
     <string name="show_slider_value_label">顯示滑桿數值浮標</string>
+    <string name="show_slider_value_label_always">始終顯示數值標籤</string>
     <string name="show_slider_ticks">顯示滑桿刻度標籤</string>
 
     <!-- Slider style toggle (Toolbar menu) -->

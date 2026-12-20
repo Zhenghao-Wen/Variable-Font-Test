@@ -47,6 +47,8 @@ object Constants {
     // ── Slider 附加显示项 ──
     /** 显示拖动数值浮标（labelBehavior = FLOATING / GONE），默认开启 */
     const val PREF_SHOW_SLIDER_VALUE_LABEL = "show_slider_value_label"
+    /** 始终显示数值标签（labelBehavior = VISIBLE），仅父开关开启时生效 */
+    const val PREF_SHOW_SLIDER_VALUE_LABEL_ALWAYS = "show_slider_value_label_always"
     /** 显示滑块刻度标签（tickVisibilityMode = AUTO_LIMIT / HIDDEN），默认关闭 */
     const val PREF_SHOW_SLIDER_TICKS = "show_slider_ticks"
 

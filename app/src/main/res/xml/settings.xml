@@ -26,6 +26,13 @@
             android:iconSpaceReserved="true" />
 
         <SwitchPreferenceCompat
+            android:key="show_slider_value_label_always"
+            android:title="@string/show_slider_value_label_always"
+            android:defaultValue="false"
+            android:dependency="show_slider_value_label"
+            android:iconSpaceReserved="true" />
+
+        <SwitchPreferenceCompat
             android:key="show_slider_ticks"
             android:title="@string/show_slider_ticks"
             android:defaultValue="false"

@@ -56,6 +56,8 @@ class SliderPreference @JvmOverloads constructor(
 
         /** LabelBehavior.GONE = 2（@Retention(SOURCE)，无法导入，使用稳定 ABI 常量） */
         const val LABEL_GONE = 2
+        /** LabelBehavior.VISIBLE = 3：始终显示数值标签 */
+        const val LABEL_VISIBLE = 3
 
         /** TickVisibilityMode.TICK_VISIBILITY_AUTO_LIMIT = 0 */
         const val TICK_VISIBILITY_AUTO_LIMIT = 0
@@ -128,13 +130,16 @@ class SliderPreference @JvmOverloads constructor(
         val showValueLabel = displayPrefs.getBoolean(
             Constants.PREF_SHOW_SLIDER_VALUE_LABEL, true
         )
+        val alwaysShowValueLabel = displayPrefs.getBoolean(
+            Constants.PREF_SHOW_SLIDER_VALUE_LABEL_ALWAYS, false
+        )
         val showTicks = displayPrefs.getBoolean(
             Constants.PREF_SHOW_SLIDER_TICKS, false
         )
 
-        // app:labelBehavior 等价：FLOATING → 显示拖动数值浮标，GONE → 隐藏
+        // app:labelBehavior 等价：VISIBLE → 始终显示，FLOATING → 拖动时显示，GONE → 隐藏
         if (showValueLabel) {
-            s.labelBehavior = LABEL_FLOATING
+            s.labelBehavior = if (alwaysShowValueLabel) LABEL_VISIBLE else LABEL_FLOATING
             s.setLabelFormatter { value ->
                 val display = value * valueScale + valueOffset
                 formatValue(display)
