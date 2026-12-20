@@ -21,7 +21,7 @@
         <ListPreference
             android:key="fontFamilies"
             android:title="@string/font_family"
-            android:icon="@drawable/ic_baseline_text_fields_24"
+            android:icon="@drawable/ic_baseline_style_24"
             android:defaultValue="default"
             android:entries="@array/font_families"
             android:entryValues="@array/font_family_values"
@@ -172,7 +172,7 @@
         <Preference
             android:key="appVersion"
             android:title="@string/pref_version"
-            android:icon="@drawable/ic_baseline_info_24"
+            android:icon="@drawable/ic_baseline_commit_24"
             android:iconSpaceReserved="false" />
 
         <Preference
