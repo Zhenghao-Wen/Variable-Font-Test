@@ -1,6 +1,7 @@
 package moe.echo.variablefonttest_n
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Build
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
@@ -90,6 +91,12 @@ class MainActivity : AppCompatActivity() {
 
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        WindowInsetsUtil.applySystemBarAppearance(
+            window,
+            window.decorView,
+            (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) !=
+                Configuration.UI_MODE_NIGHT_YES
+        )
 
         wideLayout = isWideScreen()
         splitRatio = PreferenceManager.getDefaultSharedPreferences(this)
@@ -216,6 +223,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupPortraitResize() {
         horizontalDivider.visibility = View.VISIBLE
+        horizontalDivider.bringToFront()
         previewEdit.doAfterTextChanged {
             previewEdit.post { refreshPortraitMetrics() }
         }
@@ -276,7 +284,7 @@ class MainActivity : AppCompatActivity() {
         }
         val appBar = findViewById<AppBarLayout>(R.id.app_bar_layout)
         val minOptions = (rootHeight / 3f).toInt()
-        val cap = (rootHeight - appBar.height - horizontalDivider.height - minOptions)
+        val cap = (rootHeight - appBar.height - minOptions)
             .coerceAtLeast(0)
         val inputMargins = (previewInput.layoutParams as? ViewGroup.MarginLayoutParams)
             ?.let { it.topMargin + it.bottomMargin } ?: 0
@@ -376,8 +384,21 @@ class MainActivity : AppCompatActivity() {
             )
 
             connect(
-                R.id.preview_container, ConstraintSet.TOP,
+                R.id.app_bar_divider, ConstraintSet.TOP,
                 R.id.app_bar_layout, ConstraintSet.BOTTOM
+            )
+            connect(
+                R.id.app_bar_divider, ConstraintSet.START,
+                ConstraintSet.PARENT_ID, ConstraintSet.START
+            )
+            connect(
+                R.id.app_bar_divider, ConstraintSet.END,
+                R.id.split_guideline, ConstraintSet.START
+            )
+
+            connect(
+                R.id.preview_container, ConstraintSet.TOP,
+                R.id.app_bar_divider, ConstraintSet.BOTTOM
             )
             connect(
                 R.id.preview_container, ConstraintSet.START,
@@ -444,7 +465,8 @@ class MainActivity : AppCompatActivity() {
     private fun enforceWidePreviewSize() {
         if (!wideLayout || mainLayout.height <= 0) return
         val appBar = findViewById<AppBarLayout>(R.id.app_bar_layout)
-        val paneHeight = mainLayout.height - appBar.bottom
+        val divider = findViewById<View>(R.id.app_bar_divider)
+        val paneHeight = mainLayout.height - appBar.bottom - divider.height
         if (paneHeight <= 0) return
 
         val cardParams = previewContainer.layoutParams
