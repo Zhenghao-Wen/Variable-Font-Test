@@ -65,6 +65,11 @@ class SettingsFragment : PreferenceFragmentCompat() {
             LocaleListCompat.forLanguageTags(value)
         }
         AppCompatDelegate.setApplicationLocales(locales)
+        // AppCompat 在 API < 33 依赖当前 Activity delegate 重新应用配置；
+        // 主动 recreate 一次，保证切换后界面立即刷新。
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            requireActivity().recreate()
+        }
     }
 
     @Suppress("DEPRECATION")

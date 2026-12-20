@@ -44,7 +44,7 @@
         android:title="@string/pref_category_language">
 
         <ListPreference
-            android:key="appLanguage"
+            android:key="app_language"
             android:title="@string/pref_app_language"
             android:summary="%s"
             android:entries="@array/app_language_entries"
