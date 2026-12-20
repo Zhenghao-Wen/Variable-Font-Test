@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        android:key="settingsBehavior"
+        android:title="@string/pref_category_behavior">
+
+        <SwitchPreferenceCompat
+            android:key="keep_params_on_launch"
+            android:title="@string/keep_params_on_launch"
+            android:icon="@drawable/ic_baseline_save_24"
+            android:defaultValue="false"
+            android:iconSpaceReserved="true" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="settingsInterface"
+        android:title="@string/pref_category_interface">
+
+        <SwitchPreferenceCompat
+            android:key="show_slider_value_label"
+            android:title="@string/show_slider_value_label"
+            android:defaultValue="true"
+            android:iconSpaceReserved="true" />
+
+        <SwitchPreferenceCompat
+            android:key="show_slider_ticks"
+            android:title="@string/show_slider_ticks"
+            android:defaultValue="false"
+            android:iconSpaceReserved="true" />
+
+        <SwitchPreferenceCompat
+            android:key="use_legacy_slider"
+            android:title="@string/use_legacy_slider"
+            android:defaultValue="false"
+            android:iconSpaceReserved="true" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="about"
+        android:title="@string/pref_category_about">
+
+        <Preference
+            android:key="appVersion"
+            android:title="@string/pref_version"
+            android:icon="@drawable/ic_baseline_commit_24"
+            android:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="sourceCode"
+            android:title="@string/pref_source_code"
+            android:icon="@drawable/ic_baseline_code_24"
+            android:iconSpaceReserved="false">
+
+            <intent android:action="android.intent.action.VIEW"
+                android:data="@string/project_homepage" />
+
+        </Preference>
+
+        <Preference
+            android:key="translators"
+            android:summary="@string/pref_translator_list"
+            android:title="@string/pref_translators"
+            android:icon="@drawable/translate_24px"
+            android:iconSpaceReserved="false">
+
+            <intent android:action="android.intent.action.VIEW"
+                android:data="@string/project_translators" />
+
+        </Preference>
+
+        <Preference
+            android:key="acknowledgements"
+            android:title="@string/pref_acknowledgements"
+            android:icon="@drawable/ic_baseline_favorite_24"
+            android:iconSpaceReserved="false">
+
+            <intent android:action="android.intent.action.VIEW"
+                android:data="@string/project_credits" />
+
+        </Preference>
+    </PreferenceCategory>
+
+</PreferenceScreen>

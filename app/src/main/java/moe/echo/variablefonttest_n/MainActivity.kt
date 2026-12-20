@@ -31,6 +31,7 @@ class MainActivity : AppCompatActivity() {
     private var splitRatio = 0.5f
     private var dividerDragging = false
     private var dividerDownRawX = 0f
+    private var uiState: List<Boolean>? = null
 
     private lateinit var mainLayout: ConstraintLayout
     private lateinit var splitGuideline: Guideline
@@ -55,6 +56,21 @@ class MainActivity : AppCompatActivity() {
     private val dividerLongPress = Runnable {
         dividerDragging = true
         splitDivider.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        val state = listOf(
+            prefs.getBoolean(Constants.PREF_SHOW_SLIDER_VALUE_LABEL, true),
+            prefs.getBoolean(Constants.PREF_SHOW_SLIDER_TICKS, false),
+            prefs.getBoolean(Constants.PREF_USE_LEGACY_SLIDER, false)
+        )
+        val previous = uiState
+        uiState = state
+        if (previous != null && previous != state) {
+            recreate()
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -183,62 +199,13 @@ class MainActivity : AppCompatActivity() {
             windowInsets
         }
 
-        // ── Toolbar 菜单：仅操作 toolbar.menu，不使用 onCreateOptionsMenu ──
         val toolbar: MaterialToolbar? = findViewById(R.id.toolbar)
-        toolbar?.let { tb ->
-            // 从 SharedPreferences 同步 checkbox 状态到 Toolbar 的菜单实例
-            val prefs = PreferenceManager.getDefaultSharedPreferences(this)
-            val showValueLabel = prefs.getBoolean(Constants.PREF_SHOW_SLIDER_VALUE_LABEL, true)
-            tb.menu.findItem(R.id.action_show_slider_value_label)?.isChecked = showValueLabel
-
-            val showTicks = prefs.getBoolean(Constants.PREF_SHOW_SLIDER_TICKS, false)
-            tb.menu.findItem(R.id.action_show_slider_ticks)?.isChecked = showTicks
-
-            val useLegacySlider = prefs.getBoolean(Constants.PREF_USE_LEGACY_SLIDER, false)
-            tb.menu.findItem(R.id.action_use_legacy_slider)?.isChecked = useLegacySlider
-
-            val keepParams = prefs.getBoolean(Constants.PREF_KEEP_PARAMS, false)
-            tb.menu.findItem(R.id.action_keep_params)?.isChecked = keepParams
-
-            tb.setOnMenuItemClickListener { menuItem ->
-                when (menuItem.itemId) {
-                    R.id.action_show_slider_value_label -> {
-                        val newState = !menuItem.isChecked
-                        menuItem.isChecked = newState
-                        prefs.edit()
-                            .putBoolean(Constants.PREF_SHOW_SLIDER_VALUE_LABEL, newState)
-                            .apply()
-                        recreate()
-                        true
-                    }
-                    R.id.action_show_slider_ticks -> {
-                        val newState = !menuItem.isChecked
-                        menuItem.isChecked = newState
-                        prefs.edit()
-                            .putBoolean(Constants.PREF_SHOW_SLIDER_TICKS, newState)
-                            .apply()
-                        recreate()
-                        true
-                    }
-                    R.id.action_use_legacy_slider -> {
-                        val newState = !menuItem.isChecked
-                        menuItem.isChecked = newState
-                        prefs.edit()
-                            .putBoolean(Constants.PREF_USE_LEGACY_SLIDER, newState)
-                            .apply()
-                        recreate()
-                        true
-                    }
-                    R.id.action_keep_params -> {
-                        val newState = !menuItem.isChecked
-                        menuItem.isChecked = newState
-                        prefs.edit()
-                            .putBoolean(Constants.PREF_KEEP_PARAMS, newState)
-                            .apply()
-                        true
-                    }
-                    else -> false
-                }
+        toolbar?.setOnMenuItemClickListener { menuItem ->
+            if (menuItem.itemId == R.id.action_settings) {
+                startActivity(Intent(this, SettingsActivity::class.java))
+                true
+            } else {
+                false
             }
         }
     }
