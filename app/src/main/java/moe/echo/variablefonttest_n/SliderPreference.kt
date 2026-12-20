@@ -5,10 +5,12 @@ import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.View
+import android.view.ViewParent
 import android.widget.TextView
 import androidx.preference.Preference
 import androidx.preference.PreferenceManager
 import androidx.preference.PreferenceViewHolder
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.slider.Slider
 import java.lang.reflect.Field
 import kotlin.math.pow
@@ -56,8 +58,6 @@ class SliderPreference @JvmOverloads constructor(
 
         /** LabelBehavior.GONE = 2（@Retention(SOURCE)，无法导入，使用稳定 ABI 常量） */
         const val LABEL_GONE = 2
-        /** LabelBehavior.VISIBLE = 3：始终显示数值标签 */
-        const val LABEL_VISIBLE = 3
 
         /** TickVisibilityMode.TICK_VISIBILITY_AUTO_LIMIT = 0 */
         const val TICK_VISIBILITY_AUTO_LIMIT = 0
@@ -113,6 +113,7 @@ class SliderPreference @JvmOverloads constructor(
 
         slider = s
         valueText = vt
+        holder.itemView.setTag(R.id.slider_preference_tag, this)
 
         // ── 修复视图回收导致的 listener 泄漏 ──
         (s.tag as? Slider.OnChangeListener)?.let { s.removeOnChangeListener(it) }
@@ -137,9 +138,11 @@ class SliderPreference @JvmOverloads constructor(
             Constants.PREF_SHOW_SLIDER_TICKS, false
         )
 
-        // app:labelBehavior 等价：VISIBLE → 始终显示，FLOATING → 拖动时显示，GONE → 隐藏
+        // app:labelBehavior 等价：始终显示模式由 SliderValueLabelDecoration 在列表画布内叠加绘制，
+        // 这里同样使用 GONE：既不把浮标高度算进行高（避免撑高列表），也不把浮标放到
+        // Activity 内容层 overlay 上（避免越过列表盖住预览输入框）。
         if (showValueLabel) {
-            s.labelBehavior = if (alwaysShowValueLabel) LABEL_VISIBLE else LABEL_FLOATING
+            s.labelBehavior = if (alwaysShowValueLabel) LABEL_GONE else LABEL_FLOATING
             s.setLabelFormatter { value ->
                 val display = value * valueScale + valueOffset
                 formatValue(display)
@@ -240,6 +243,7 @@ class SliderPreference @JvmOverloads constructor(
         s.stepSize = step
         val snapped = from + Math.round((sliderValue - from) / step) * step
         s.value = snapped.coerceIn(from, to)
+        invalidateHostList()
     }
 
     /**
@@ -291,6 +295,27 @@ class SliderPreference @JvmOverloads constructor(
         return null
     }
 
+    /** 当前绑定的 Material Slider（供始终显示浮标的叠加层读取几何信息）。 */
+    internal fun sliderView(): Slider? = slider
+
+    /** 当前值对应的浮标文本（与 Material labelFormatter 使用同一换算与格式）。 */
+    internal fun currentValueLabelText(): String {
+        val s = slider ?: return formatValue(sliderValue)
+        return formatValue(s.value * valueScale + valueOffset)
+    }
+
+    /** 让外层的 RecyclerView 重绘（ItemDecoration 的浮标叠加层需要随数值更新）。 */
+    private fun invalidateHostList() {
+        var parent: ViewParent? = slider?.parent
+        while (parent != null) {
+            if (parent is RecyclerView) {
+                parent.invalidate()
+                return
+            }
+            parent = parent.parent
+        }
+    }
+
     override fun onSetInitialValue(defaultValue: Any?) {
         val default = (defaultValue as? Number)?.toFloat() ?: valueFrom
         sliderValue = getPersistedFloat(default)
@@ -300,6 +325,7 @@ class SliderPreference @JvmOverloads constructor(
         if (fromUser) {
             sliderValue = value
             valueText?.text = formatValue(value)
+            invalidateHostList()
             if (callChangeListener(value)) {
                 if (isPersistent) {
                     persistFloat(value)

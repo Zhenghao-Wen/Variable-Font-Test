@@ -895,6 +895,8 @@ class OptionsFragment : PreferenceFragmentCompat() {
         // https://medium.com/androiddevelopers/gesture-navigation-handling-gesture-conflicts-8ee9c2665c69#eaaa
         listView.clipToPadding = false
         applyMd3DividerColor()
+        // 始终显示数值浮标时，在列表画布内叠加绘制（不参与测量，也不会越过列表边界）
+        listView.addItemDecoration(SliderValueLabelDecoration(requireContext()))
         ViewCompat.setOnApplyWindowInsetsListener(listView) { v, windowInsets ->
             val insets = WindowInsetsUtil.safeDrawing(windowInsets)
 
