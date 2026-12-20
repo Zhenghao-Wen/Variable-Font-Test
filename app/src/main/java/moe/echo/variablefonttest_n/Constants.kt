@@ -59,6 +59,9 @@ object Constants {
 
     // ── 宽屏左右分栏比例（0.333~0.667，默认 0.5）──
     const val PREF_SPLIT_RATIO = "wide_split_ratio"
+
+    // ── 应用语言（system / en / zh-CN / zh-TW）──
+    const val PREF_APP_LANGUAGE = "app_language"
     
     // ── Cached font URI（记录 cacheDir/imported_font.bin 对应哪个 URI）──
     const val PREF_CACHED_FONT_URI = "cached_font_uri"

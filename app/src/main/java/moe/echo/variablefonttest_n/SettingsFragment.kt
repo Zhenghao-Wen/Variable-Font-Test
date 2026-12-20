@@ -6,8 +6,13 @@ import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
+import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
+import androidx.preference.PreferenceManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class SettingsFragment : PreferenceFragmentCompat() {
 
@@ -18,6 +23,48 @@ class SettingsFragment : PreferenceFragmentCompat() {
             copyAppVersionName()
             true
         }
+
+        findPreference<ListPreference>(Constants.PREF_APP_LANGUAGE)?.setOnPreferenceChangeListener { _, newValue ->
+            applyAppLanguage(newValue.toString())
+            true
+        }
+    }
+
+    override fun onDisplayPreferenceDialog(preference: Preference) {
+        if (preference is ListPreference) {
+            showLanguageDialog(preference)
+        } else {
+            super.onDisplayPreferenceDialog(preference)
+        }
+    }
+
+    private fun showLanguageDialog(preference: ListPreference) {
+        val entries = preference.entries ?: return
+        val entryValues = preference.entryValues ?: return
+        val currentIndex = entryValues.indexOf(preference.value).coerceAtLeast(0)
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(preference.title)
+            .setSingleChoiceItems(entries, currentIndex) { dialog, which ->
+                val newValue = entryValues[which].toString()
+                if (preference.callChangeListener(newValue)) {
+                    preference.value = newValue
+                }
+                dialog.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun applyAppLanguage(value: String) {
+        PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
+            .putString(Constants.PREF_APP_LANGUAGE, value)
+            .apply()
+        val locales = if (value.isEmpty() || value == "system") {
+            LocaleListCompat.getEmptyLocaleList()
+        } else {
+            LocaleListCompat.forLanguageTags(value)
+        }
+        AppCompatDelegate.setApplicationLocales(locales)
     }
 
     @Suppress("DEPRECATION")
