@@ -42,7 +42,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         ).forEach { key ->
             findPreference<Preference>(key)?.apply {
                 icon = ColorDrawable(Color.TRANSPARENT)
-                iconSpaceReserved = true
+                isIconSpaceReserved = true
             }
         }
 
