@@ -1,0 +1,28 @@
+name: Debug compile
+
+on: push
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+      - run: chmod +x gradlew
+      - name: Compile debug Kotlin
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          ./gradlew :app:compileDebugKotlin --stacktrace 2>&1 | tee build.log
+          code=${PIPESTATUS[0]}
+          tail -n 300 build.log > tail.log
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/comments" -f body="$(cat tail.log)" || true
+          exit $code

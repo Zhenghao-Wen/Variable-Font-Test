@@ -66,7 +66,7 @@
         android:key="about"
         android:title="@string/pref_category_about">
 
-        <moe.echo.variablefonttest_n.LongPressPreference
+        <Preference
             android:key="appVersion"
             android:title="@string/pref_version"
             android:icon="@drawable/ic_baseline_commit_24"

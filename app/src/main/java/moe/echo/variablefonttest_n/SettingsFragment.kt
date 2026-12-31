@@ -1,9 +1,8 @@
 package moe.echo.variablefonttest_n
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -27,12 +26,24 @@ class SettingsFragment : PreferenceFragmentCompat() {
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.settings, rootKey)
 
-        val versionPreference = findPreference<LongPressPreference>(Constants.PREF_ABOUT_VERSION)
+        val versionPreference = findPreference<Preference>(Constants.PREF_ABOUT_VERSION)
         versionPreference?.summary = appVersionName()
-        versionPreference?.onLongClick = { copyAppVersionName() }
         versionPreference?.setOnPreferenceClickListener {
             checkForUpdates()
             true
+        }
+
+        // 四个界面开关暂无图标，但保留同样的左侧图标占位，避免文字缩进不一致。
+        listOf(
+            Constants.PREF_SHOW_SLIDER_VALUE_LABEL,
+            Constants.PREF_SHOW_SLIDER_VALUE_LABEL_ALWAYS,
+            Constants.PREF_SHOW_SLIDER_TICKS,
+            Constants.PREF_USE_LEGACY_SLIDER
+        ).forEach { key ->
+            findPreference<Preference>(key)?.apply {
+                icon = ColorDrawable(Color.TRANSPARENT)
+                iconSpaceReserved = true
+            }
         }
 
         findPreference<ListPreference>(Constants.PREF_APP_LANGUAGE)?.setOnPreferenceChangeListener { _, newValue ->
@@ -231,13 +242,4 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
     }
 
-    private fun copyAppVersionName() {
-        val context = context ?: return
-        val versionName = appVersionName()
-        if (versionName.isNullOrBlank()) return
-
-        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.pref_version), versionName))
-        Toast.makeText(context, R.string.font_metadata_copied, Toast.LENGTH_SHORT).show()
-    }
 }
