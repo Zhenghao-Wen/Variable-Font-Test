@@ -68,6 +68,11 @@
     <string name="check_update_available_title">发现新版本</string>
     <string name="check_update_available_message">最新稳定版：%1$s\n当前版本：%2$s</string>
     <string name="check_update_view_release">查看发布</string>
+    <string name="check_update_no_update">无可用更新</string>
+    <string name="check_update_untraceable">无法追溯当前版本的来源</string>
+    <string name="check_update_published_at">发布时间：%1$s</string>
+    <string name="check_update_confirm">确认</string>
+    <string name="check_update_view">查看</string>
     <string name="pref_source_code">源码</string>
     <string name="pref_translators">译者</string>
     <string name="pref_acknowledgements">致谢</string>

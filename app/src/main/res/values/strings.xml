@@ -63,6 +63,11 @@
     <string name="check_update_available_title">Update available</string>
     <string name="check_update_available_message">Latest stable version: %1$s\nCurrent version: %2$s</string>
     <string name="check_update_view_release">View release</string>
+    <string name="check_update_no_update">No update available</string>
+    <string name="check_update_untraceable">Unable to trace the current build</string>
+    <string name="check_update_published_at">Published: %1$s</string>
+    <string name="check_update_confirm">Confirm</string>
+    <string name="check_update_view">View</string>
     <string name="pref_source_code">Source</string>
     <string name="pref_translators">Translator</string>
     <string name="pref_acknowledgements">Acknowledgements</string>

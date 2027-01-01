@@ -16,8 +16,12 @@ import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreferenceCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.json.JSONArray
+import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
 
 class SettingsFragment : PreferenceFragmentCompat() {
 
@@ -67,48 +71,104 @@ class SettingsFragment : PreferenceFragmentCompat() {
         syncAlwaysLabelVisibility()
     }
 
-    /** 点击“版本”：用 GitHub REST API 检查最新的稳定版（排除 nightly / RC 等预发布版本）。 */
+    /** 点击“版本”：优先匹配最新发布（允许 RC），否则检查是否有更新的 nightly。 */
     private fun checkForUpdates() {
         if (checkingUpdate) return
         val hostActivity = activity ?: return
-        val currentVersion = appVersionName()?.substringBefore('-')?.trim().orEmpty()
+        val currentHash = currentCommitHash()
         checkingUpdate = true
         Toast.makeText(requireContext(), R.string.check_update_checking, Toast.LENGTH_SHORT).show()
 
         Thread {
-            var best: StableRelease? = null
-            var failed = false
-            try {
-                for (release in fetchStableReleases()) {
-                    if (best == null || compareVersions(release.version, best.version) > 0) {
-                        best = release
-                    }
-                }
+            val result = try {
+                resolveUpdate(currentHash)
             } catch (_: Exception) {
-                failed = true
+                UpdateResult.Failed
             }
 
-            val result = best
             hostActivity.runOnUiThread {
                 checkingUpdate = false
                 if (!isAdded) return@runOnUiThread
-                when {
-                    failed -> Toast.makeText(
+                when (result) {
+                    UpdateResult.Failed -> Toast.makeText(
                         requireContext(), R.string.check_update_failed, Toast.LENGTH_SHORT
                     ).show()
-                    result == null || compareVersions(result.version, currentVersion) <= 0 ->
-                        Toast.makeText(
-                            requireContext(), R.string.check_update_latest, Toast.LENGTH_SHORT
-                        ).show()
-                    else -> showUpdateDialog(result)
+                    UpdateResult.Untraceable -> Toast.makeText(
+                        requireContext(), R.string.check_update_untraceable, Toast.LENGTH_SHORT
+                    ).show()
+                    UpdateResult.NoUpdate -> Toast.makeText(
+                        requireContext(), R.string.check_update_no_update, Toast.LENGTH_SHORT
+                    ).show()
+                    is UpdateResult.Available -> showUpdateDialog(result.release)
                 }
             }
         }.start()
     }
 
-    private fun fetchStableReleases(): List<StableRelease> {
+    private fun resolveUpdate(currentHash: String?): UpdateResult {
+        if (currentHash == null) return UpdateResult.Untraceable
+        val currentFull = resolveCommit(currentHash) ?: return UpdateResult.Untraceable
+        val releases = fetchReleases()
+        val stable = releases.firstOrNull { !it.isNightly }
+        val nightly = releases.firstOrNull { it.isNightly }
+        val stableSha = stable?.let { resolveCommit(it.tag) }
+        val nightlySha = nightly?.let { resolveCommit(it.tag) }
+
+        val currentInDev = compareStatus(currentFull, "dev") in setOf("ahead", "identical")
+
+        // 当前 dev 包体对应的 commit 已被发布为稳定版（允许 RC 版本名）。
+        if (stable != null && stableSha != null && currentInDev && stableSha == currentFull) {
+            return UpdateResult.Available(stable)
+        }
+        // 否则若 nightly 指向比当前更新的 commit，则提示 nightly。
+        if (nightly != null && nightlySha != null &&
+            compareStatus(currentFull, nightlySha) == "ahead"
+        ) {
+            return UpdateResult.Available(nightly)
+        }
+        if (!currentInDev) return UpdateResult.Untraceable
+        return UpdateResult.NoUpdate
+    }
+
+    private fun fetchReleases(): List<GitHubRelease> {
+        val body = apiGet("releases?per_page=100") ?: throw IllegalStateException("No release response")
+        val array = JSONArray(body)
+        val result = mutableListOf<GitHubRelease>()
+        for (i in 0 until array.length()) {
+            val item = array.optJSONObject(i) ?: continue
+            if (item.optBoolean("draft")) continue
+            val tag = item.optString("tag_name").trim()
+            val name = item.optString("name").trim()
+            val isNightly = tag.equals("nightly", ignoreCase = true)
+            if (!isNightly && item.optBoolean("prerelease")) continue
+            val htmlUrl = item.optString("html_url").trim()
+            if (tag.isEmpty() || htmlUrl.isEmpty()) continue
+            result.add(
+                GitHubRelease(
+                    name = name,
+                    tag = tag,
+                    htmlUrl = htmlUrl,
+                    publishedAt = item.optString("published_at").trim(),
+                    isNightly = isNightly
+                )
+            )
+        }
+        return result
+    }
+
+    private fun resolveCommit(ref: String): String? {
+        val body = apiGet("commits/$ref", allowNotFound = true) ?: return null
+        return JSONObject(body).optString("sha").takeIf { it.isNotBlank() }
+    }
+
+    private fun compareStatus(base: String, head: String): String? {
+        val body = apiGet("compare/$base...$head", allowNotFound = true) ?: return null
+        return JSONObject(body).optString("status").takeIf { it.isNotBlank() }
+    }
+
+    private fun apiGet(path: String, allowNotFound: Boolean = false): String? {
         val connection = URL(
-            "https://api.github.com/repos/Zhenghao-Wen/Variable-Font-Test/releases?per_page=100"
+            "https://api.github.com/repos/Zhenghao-Wen/Variable-Font-Test/$path"
         ).openConnection() as HttpURLConnection
         try {
             connection.requestMethod = "GET"
@@ -117,70 +177,68 @@ class SettingsFragment : PreferenceFragmentCompat() {
             connection.setRequestProperty("Accept", "application/vnd.github+json")
             connection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
             connection.setRequestProperty("User-Agent", "VariableFontTest")
-            if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-                throw IllegalStateException("GitHub API HTTP ${connection.responseCode}")
+            val code = connection.responseCode
+            if (code == 404 && allowNotFound) return null
+            if (code != HttpURLConnection.HTTP_OK) {
+                throw IllegalStateException("GitHub API HTTP $code")
             }
-
-            val array = JSONArray(
-                connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-            )
-            val result = mutableListOf<StableRelease>()
-            for (i in 0 until array.length()) {
-                val item = array.optJSONObject(i) ?: continue
-                if (item.optBoolean("draft") || item.optBoolean("prerelease")) continue
-                val tag = item.optString("tag_name").trim()
-                val name = item.optString("name").trim()
-                if ("nightly" in "$tag $name".lowercase()) continue
-                val version = normalizeStableVersion(tag) ?: continue
-                val htmlUrl = item.optString("html_url").trim()
-                if (htmlUrl.isNotEmpty()) {
-                    result.add(StableRelease(version, tag, htmlUrl))
-                }
-            }
-            return result
+            return connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
         } finally {
             connection.disconnect()
         }
     }
 
-    /** 只接受纯数字版本（如 v4.3 / 4.3.0）；带 -rc1、-beta 等后缀的预发布版本会被丢弃。 */
-    private fun normalizeStableVersion(tag: String): String? {
-        val match = Regex("^[vV]?(\\d+(?:\\.\\d+)*)$").matchEntire(tag) ?: return null
-        return match.groupValues[1]
+    private fun currentCommitHash(): String? {
+        val hash = appVersionName()?.substringAfterLast('-', "") ?: return null
+        return if (Regex("^[0-9a-fA-F]{7,40}$").matches(hash)) hash.lowercase() else null
     }
 
-    private fun compareVersions(a: String, b: String): Int {
-        val pa = a.split('.').map { it.toIntOrNull() ?: 0 }
-        val pb = b.split('.').map { it.toIntOrNull() ?: 0 }
-        for (i in 0 until maxOf(pa.size, pb.size)) {
-            val x = pa.getOrElse(i) { 0 }
-            val y = pb.getOrElse(i) { 0 }
-            if (x != y) return x.compareTo(y)
+    private fun formatPublishedAt(value: String): String {
+        if (value.isBlank()) return "—"
+        return try {
+            val normalized = value.substringBefore('.').trimEnd('Z')
+            val parser = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).apply {
+                timeZone = TimeZone.getTimeZone("UTC")
+            }
+            val date = parser.parse(normalized) ?: return value
+            SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(date)
+        } catch (_: Exception) {
+            value
         }
-        return 0
     }
 
-    private fun showUpdateDialog(release: StableRelease) {
-        val current = appVersionName().orEmpty()
+    private fun showUpdateDialog(release: GitHubRelease) {
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.check_update_available_title)
+            .setTitle(release.name.ifBlank { release.tag })
             .setMessage(
-                getString(R.string.check_update_available_message, release.tag, current)
+                getString(
+                    R.string.check_update_published_at,
+                    formatPublishedAt(release.publishedAt)
+                )
             )
-            .setPositiveButton(R.string.check_update_view_release) { _, _ ->
+            .setPositiveButton(R.string.check_update_confirm, null)
+            .setNeutralButton(R.string.check_update_view) { _, _ ->
                 try {
                     startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(release.htmlUrl)))
                 } catch (_: Exception) { }
             }
-            .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
-    private data class StableRelease(
-        val version: String,
+    private data class GitHubRelease(
+        val name: String,
         val tag: String,
-        val htmlUrl: String
+        val htmlUrl: String,
+        val publishedAt: String,
+        val isNightly: Boolean
     )
+
+    private sealed class UpdateResult {
+        object Failed : UpdateResult()
+        object Untraceable : UpdateResult()
+        object NoUpdate : UpdateResult()
+        data class Available(val release: GitHubRelease) : UpdateResult()
+    }
 
     override fun onDisplayPreferenceDialog(preference: Preference) {
         if (preference is ListPreference) {
