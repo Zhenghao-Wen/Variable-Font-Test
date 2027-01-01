@@ -8,6 +8,7 @@ import androidx.preference.PreferenceManager
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
+        AppTheme.applyNightMode(this)
         val language = PreferenceManager.getDefaultSharedPreferences(this)
             .getString(Constants.PREF_APP_LANGUAGE, "system")
         if (!language.isNullOrEmpty() && language != "system") {

@@ -64,6 +64,11 @@ object Constants {
 
     // ── 应用语言（system / en / zh-CN / zh-TW）──
     const val PREF_APP_LANGUAGE = "app_language"
+
+    // ── 主题模式（system / light / dark）、动态色、自定义种子色 ──
+    const val PREF_THEME_MODE = "theme_mode"
+    const val PREF_DYNAMIC_COLOR = "dynamic_color"
+    const val PREF_SEED_COLOR = "seed_color"
     
     // ── Cached font URI（记录 cacheDir/imported_font.bin 对应哪个 URI）──
     const val PREF_CACHED_FONT_URI = "cached_font_uri"

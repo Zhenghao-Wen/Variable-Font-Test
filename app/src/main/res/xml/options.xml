@@ -8,7 +8,9 @@
 
     <PreferenceCategory
         android:key="normalCategory"
-        android:title="@string/pref_category_normal">
+        android:icon="@drawable/ic_baseline_blank_24"
+        android:title="@string/pref_category_normal"
+        android:iconSpaceReserved="true">
 
         <EditTextPreference
             android:key="textSize"
@@ -56,13 +58,17 @@
     <!-- https://fonts.google.com/variablefonts#axis-definitions -->
     <PreferenceCategory
         android:key="variations"
+        android:icon="@drawable/ic_baseline_blank_24"
         android:title="@string/pref_category_variations"
+        android:iconSpaceReserved="true"
         android:enabled="false" >
 
         <Preference
             android:key="unsupportedAndroid"
             app:isPreferenceVisible="true"
             android:enabled="false"
+            android:icon="@drawable/ic_baseline_blank_24"
+            android:iconSpaceReserved="true"
             android:title="@string/unsupported_android" />
 
         <moe.echo.variablefonttest_n.SliderPreference
@@ -97,6 +103,8 @@
 
         <EditTextPreference
             android:key="variationEditor"
+            android:icon="@drawable/ic_baseline_blank_24"
+            android:iconSpaceReserved="true"
             android:title="@string/variation_editor"
             app:useSimpleSummaryProvider="true"
             android:persistent="false"
@@ -118,10 +126,14 @@
 
     <PreferenceCategory
         android:key="fontFeatures"
-        android:title="@string/pref_category_features">
+        android:icon="@drawable/ic_baseline_blank_24"
+        android:title="@string/pref_category_features"
+        android:iconSpaceReserved="true">
 
         <SwitchPreferenceCompat
             android:key="chwsFeature"
+            android:icon="@drawable/ic_baseline_blank_24"
+            android:iconSpaceReserved="true"
             android:title="@string/feature_chws"
             android:summary="@string/chws_description"
             android:defaultValue="true"
@@ -130,6 +142,8 @@
 
         <SwitchPreferenceCompat
             android:key="haltFeature"
+            android:icon="@drawable/ic_baseline_blank_24"
+            android:iconSpaceReserved="true"
             android:title="@string/feature_halt"
             android:summary="@string/halt_description"
             android:defaultValue="false"
@@ -138,6 +152,8 @@
 
         <SwitchPreferenceCompat
             android:key="fracFeature"
+            android:icon="@drawable/ic_baseline_blank_24"
+            android:iconSpaceReserved="true"
             android:title="@string/feature_frac"
             android:summary="@string/frac_description"
             android:defaultValue="false"
@@ -146,6 +162,8 @@
 
         <EditTextPreference
             android:key="featureEditor"
+            android:icon="@drawable/ic_baseline_blank_24"
+            android:iconSpaceReserved="true"
             android:title="@string/feature_editor"
             app:useSimpleSummaryProvider="true"
             android:persistent="false"

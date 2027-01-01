@@ -3,8 +3,43 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <PreferenceCategory
+        android:key="settingsTheme"
+        android:icon="@drawable/ic_baseline_blank_24"
+        android:title="@string/pref_category_theme"
+        android:iconSpaceReserved="true">
+
+        <ListPreference
+            android:key="theme_mode"
+            android:title="@string/pref_theme_mode"
+            android:summary="%s"
+            android:entries="@array/theme_mode_entries"
+            android:entryValues="@array/theme_mode_values"
+            android:defaultValue="system"
+            android:icon="@drawable/ic_baseline_brightness_4_24"
+            android:iconSpaceReserved="true" />
+
+        <SwitchPreferenceCompat
+            android:key="dynamic_color"
+            android:title="@string/pref_dynamic_color"
+            android:summary="@string/pref_dynamic_color_summary"
+            android:defaultValue="true"
+            android:icon="@drawable/ic_baseline_wallpaper_24"
+            android:iconSpaceReserved="true" />
+
+        <Preference
+            android:key="seed_color"
+            android:title="@string/pref_seed_color"
+            android:summary="@string/pref_seed_color_summary"
+            android:icon="@drawable/ic_baseline_colorize_24"
+            android:iconSpaceReserved="true" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="settingsBehavior"
-        android:title="@string/pref_category_behavior">
+        android:icon="@drawable/ic_baseline_blank_24"
+        android:title="@string/pref_category_behavior"
+        android:iconSpaceReserved="true">
 
         <SwitchPreferenceCompat
             android:key="keep_params_on_launch"
@@ -17,7 +52,9 @@
 
     <PreferenceCategory
         android:key="settingsInterface"
-        android:title="@string/pref_category_interface">
+        android:icon="@drawable/ic_baseline_blank_24"
+        android:title="@string/pref_category_interface"
+        android:iconSpaceReserved="true">
 
         <SwitchPreferenceCompat
             android:key="show_slider_value_label"
@@ -48,7 +85,9 @@
 
     <PreferenceCategory
         android:key="settingsLanguage"
-        android:title="@string/pref_category_language">
+        android:icon="@drawable/ic_baseline_blank_24"
+        android:title="@string/pref_category_language"
+        android:iconSpaceReserved="true">
 
         <ListPreference
             android:key="app_language"
@@ -64,7 +103,9 @@
 
     <PreferenceCategory
         android:key="about"
-        android:title="@string/pref_category_about">
+        android:icon="@drawable/ic_baseline_blank_24"
+        android:title="@string/pref_category_about"
+        android:iconSpaceReserved="true">
 
         <Preference
             android:key="appVersion"

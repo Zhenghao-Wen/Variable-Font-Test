@@ -6,7 +6,9 @@ import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.widget.EditText
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.preference.ListPreference
@@ -15,6 +17,7 @@ import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreferenceCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.TextInputLayout
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -54,6 +57,42 @@ class SettingsFragment : PreferenceFragmentCompat() {
             applyAppLanguage(newValue.toString())
             true
         }
+
+        findPreference<ListPreference>(Constants.PREF_THEME_MODE)?.setOnPreferenceChangeListener { _, newValue ->
+            val value = newValue.toString()
+            PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
+                .putString(Constants.PREF_THEME_MODE, value)
+                .apply()
+            AppTheme.applyNightModeValue(value)
+            true
+        }
+
+        val dynamicColorPreference = findPreference<SwitchPreferenceCompat>(
+            Constants.PREF_DYNAMIC_COLOR
+        )
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            dynamicColorPreference?.apply {
+                isChecked = false
+                isEnabled = false
+                summary = getString(R.string.pref_dynamic_color_summary)
+            }
+        } else {
+            dynamicColorPreference?.setOnPreferenceChangeListener { _, newValue ->
+                PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
+                    .putBoolean(Constants.PREF_DYNAMIC_COLOR, newValue as Boolean)
+                    .apply()
+                requireActivity().recreate()
+                true
+            }
+        }
+
+        findPreference<Preference>(Constants.PREF_SEED_COLOR)?.apply {
+            setOnPreferenceClickListener {
+                showSeedColorDialog()
+                true
+            }
+        }
+        updateSeedColorSummary()
 
         val showValueLabel = findPreference<SwitchPreferenceCompat>(
             Constants.PREF_SHOW_SLIDER_VALUE_LABEL
@@ -205,6 +244,49 @@ class SettingsFragment : PreferenceFragmentCompat() {
         } catch (_: Exception) {
             value
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateSeedColorSummary()
+    }
+
+    private fun showSeedColorDialog() {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
+        val dialogView = layoutInflater.inflate(R.layout.dialog_edit_text_md3, null)
+        val inputLayout = dialogView.findViewById<TextInputLayout>(R.id.md3_edit_text_layout)
+        val editText = dialogView.findViewById<EditText>(R.id.md3_edit_text)
+        inputLayout.hint = getString(R.string.pref_seed_color_hint)
+        editText.setText(prefs.getString(Constants.PREF_SEED_COLOR, "").orEmpty())
+        editText.setSelection(editText.text?.length ?: 0)
+
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.pref_seed_color)
+            .setView(dialogView)
+            .setPositiveButton(R.string.pref_apply, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val normalized = AppTheme.normalizeSeedColor(editText.text?.toString().orEmpty())
+            if (normalized == null) {
+                inputLayout.error = getString(R.string.pref_seed_color_invalid)
+                return@setOnClickListener
+            }
+            inputLayout.error = null
+            prefs.edit().putString(Constants.PREF_SEED_COLOR, normalized).apply()
+            dialog.dismiss()
+            updateSeedColorSummary()
+            requireActivity().recreate()
+        }
+    }
+
+    private fun updateSeedColorSummary() {
+        val preference = findPreference<Preference>(Constants.PREF_SEED_COLOR) ?: return
+        val seed = PreferenceManager.getDefaultSharedPreferences(requireContext())
+            .getString(Constants.PREF_SEED_COLOR, "").orEmpty()
+        val value = if (seed.isBlank()) getString(R.string.pref_seed_color_unset) else seed
+        preference.summary = "$value · ${getString(R.string.pref_seed_color_summary)}"
     }
 
     private fun showUpdateDialog(release: GitHubRelease) {

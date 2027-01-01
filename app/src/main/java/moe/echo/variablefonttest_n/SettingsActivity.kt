@@ -11,20 +11,11 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.MaterialToolbar
-import com.google.android.material.color.DynamicColors
 
 class SettingsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            DynamicColors.applyToActivityIfAvailable(this)
-            if (!DynamicColors.isDynamicColorAvailable()) {
-                theme.applyStyle(
-                    com.google.android.material.R.style.ThemeOverlay_Material3_DynamicColors_DayNight,
-                    true
-                )
-            }
-        }
+        AppTheme.applyToActivity(this)
 
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
