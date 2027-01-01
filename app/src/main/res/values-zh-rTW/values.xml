@@ -52,7 +52,7 @@
     <string name="theme_mode_light">淺色模式</string>
     <string name="theme_mode_dark">深色模式</string>
     <string name="pref_dynamic_color">啟用動態色彩主題</string>
-    <string name="pref_dynamic_color_summary">使用桌布動態取色（API 31 以下不支援）</string>
+    <string name="pref_dynamic_color_summary">API 31 以下不支援</string>
     <string name="pref_seed_color">選取自訂主題色</string>
     <string name="pref_seed_color_summary">也會用於應用程式圖示</string>
     <string name="pref_seed_color_unset">預設</string>

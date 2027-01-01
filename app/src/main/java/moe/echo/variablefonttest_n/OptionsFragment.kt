@@ -239,6 +239,11 @@ class OptionsFragment : PreferenceFragmentCompat() {
                 val preference = when (typeValues[selectedItemPosition]) {
                     Constants.ADD_FEATURE_TYPE_SWITCH ->
                         SwitchPreferenceCompat(preferenceScreen.context).apply {
+                            icon = ContextCompat.getDrawable(
+                                preferenceScreen.context,
+                                R.drawable.ic_baseline_blank_24
+                            )
+                            isIconSpaceReserved = true
 
                             setOnPreferenceChangeListener { _, _ ->
                                 setSetting(tagName, if (!isChecked) "1" else "0")
@@ -745,6 +750,11 @@ class OptionsFragment : PreferenceFragmentCompat() {
                         SwitchPreferenceCompat(requireContext()).apply {
                             this.key = key
                             title = key
+                            icon = ContextCompat.getDrawable(
+                                requireContext(),
+                                R.drawable.ic_baseline_blank_24
+                            )
+                            isIconSpaceReserved = true
                             if (categoryKey != "variations") {
                                 featureDisplayName(key)?.let { summary = it }
                             }
@@ -796,6 +806,11 @@ class OptionsFragment : PreferenceFragmentCompat() {
                             this.key = key
                             title = key
                             dialogTitle = key
+                            icon = ContextCompat.getDrawable(
+                                requireContext(),
+                                R.drawable.ic_baseline_blank_24
+                            )
+                            isIconSpaceReserved = true
                             if (categoryKey != "variations") {
                                 featureDisplayName(key)?.let { summary = it }
                             }

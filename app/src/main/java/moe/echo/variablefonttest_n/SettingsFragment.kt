@@ -92,7 +92,6 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 true
             }
         }
-        updateSeedColorSummary()
 
         val showValueLabel = findPreference<SwitchPreferenceCompat>(
             Constants.PREF_SHOW_SLIDER_VALUE_LABEL
@@ -246,11 +245,6 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        updateSeedColorSummary()
-    }
-
     private fun showSeedColorDialog() {
         val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
         val dialogView = layoutInflater.inflate(R.layout.dialog_edit_text_md3, null)
@@ -276,17 +270,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
             inputLayout.error = null
             prefs.edit().putString(Constants.PREF_SEED_COLOR, normalized).apply()
             dialog.dismiss()
-            updateSeedColorSummary()
             requireActivity().recreate()
         }
-    }
-
-    private fun updateSeedColorSummary() {
-        val preference = findPreference<Preference>(Constants.PREF_SEED_COLOR) ?: return
-        val seed = PreferenceManager.getDefaultSharedPreferences(requireContext())
-            .getString(Constants.PREF_SEED_COLOR, "").orEmpty()
-        val value = if (seed.isBlank()) getString(R.string.pref_seed_color_unset) else seed
-        preference.summary = "$value · ${getString(R.string.pref_seed_color_summary)}"
     }
 
     private fun showUpdateDialog(release: GitHubRelease) {

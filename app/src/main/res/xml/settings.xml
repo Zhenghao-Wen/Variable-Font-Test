@@ -3,6 +3,21 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <PreferenceCategory
+        android:key="settingsBehavior"
+        android:icon="@drawable/ic_baseline_blank_24"
+        android:title="@string/pref_category_behavior"
+        android:iconSpaceReserved="true">
+
+        <SwitchPreferenceCompat
+            android:key="keep_params_on_launch"
+            android:title="@string/keep_params_on_launch"
+            android:icon="@drawable/ic_baseline_save_24"
+            android:defaultValue="false"
+            android:iconSpaceReserved="true" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="settingsTheme"
         android:icon="@drawable/ic_baseline_blank_24"
         android:title="@string/pref_category_theme"
@@ -31,21 +46,6 @@
             android:title="@string/pref_seed_color"
             android:summary="@string/pref_seed_color_summary"
             android:icon="@drawable/ic_baseline_colorize_24"
-            android:iconSpaceReserved="true" />
-
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:key="settingsBehavior"
-        android:icon="@drawable/ic_baseline_blank_24"
-        android:title="@string/pref_category_behavior"
-        android:iconSpaceReserved="true">
-
-        <SwitchPreferenceCompat
-            android:key="keep_params_on_launch"
-            android:title="@string/keep_params_on_launch"
-            android:icon="@drawable/ic_baseline_save_24"
-            android:defaultValue="false"
             android:iconSpaceReserved="true" />
 
     </PreferenceCategory>

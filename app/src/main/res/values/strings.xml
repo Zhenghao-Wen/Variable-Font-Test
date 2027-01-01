@@ -58,7 +58,7 @@
     <string name="theme_mode_light">Light</string>
     <string name="theme_mode_dark">Dark</string>
     <string name="pref_dynamic_color">Dynamic color theme</string>
-    <string name="pref_dynamic_color_summary">Use wallpaper colors (not supported below API 31)</string>
+    <string name="pref_dynamic_color_summary">Not supported below API 31</string>
     <string name="pref_seed_color">Custom theme color</string>
     <string name="pref_seed_color_summary">Also used for the app icon</string>
     <string name="pref_seed_color_unset">Default</string>
