@@ -39,13 +39,13 @@ jobs:
             apk_file: app-universal-r8.apk
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref }}
           fetch-depth: 0
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           java-version: '17'
           distribution: 'temurin'
@@ -66,7 +66,7 @@ jobs:
         run: ./gradlew ${{ matrix.task }} --stacktrace
 
       - name: Upload universal APK (${{ matrix.variant }})
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: vftest-universal-${{ matrix.variant }}
           path: app/build/outputs/apk/${{ matrix.apk_dir }}/${{ matrix.apk_file }}
@@ -80,19 +80,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref }}
-          fetch-depth: 1
+          fetch-depth: 0
+          fetch-tags: true
 
       - name: Download APK (no R8)
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: vftest-universal-nor8
           path: downloads/nor8
 
       - name: Download APK (with R8)
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: vftest-universal-r8
           path: downloads/r8
@@ -148,6 +149,26 @@ jobs:
           printf '\n' >> release-notes.md
           if [ "$IS_NIGHTLY" = "true" ]; then
             printf 'Automated nightly build from branch/tag `%s`, commit `%s`.\n\n' "$INPUT_REF" "$SHORT_SHA" >> release-notes.md
+
+            # Nightly changelog: every commit title since the previous non-nightly tag
+            # reachable from this branch, folded into a <details> block.
+            PREV_TAG="$(git describe --tags --abbrev=0 --exclude 'nightly*' HEAD 2>/dev/null || true)"
+            if [ -n "$PREV_TAG" ]; then
+              COMMIT_RANGE="$PREV_TAG..HEAD"
+              COMMIT_SUMMARY="Commits since $PREV_TAG"
+            else
+              COMMIT_RANGE="HEAD"
+              COMMIT_SUMMARY="Commits"
+            fi
+            {
+              echo '<details>'
+              echo "<summary>$COMMIT_SUMMARY</summary>"
+              echo
+              git log "$COMMIT_RANGE" --pretty=format:'- %s'
+              echo
+              echo '</details>'
+              echo
+            } >> release-notes.md
           else
             printf 'Release `%s-%s`, built from branch/tag `%s`.\n\n' "$VERSION" "$SHORT_SHA" "$INPUT_REF" >> release-notes.md
           fi
@@ -172,7 +193,7 @@ jobs:
 
       - name: Publish versioned release
         if: ${{ steps.meta.outputs.is_nightly != 'true' }}
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
           name: ${{ steps.meta.outputs.name }}
@@ -182,7 +203,7 @@ jobs:
 
       - name: Publish nightly release
         if: ${{ steps.meta.outputs.is_nightly == 'true' }}
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: nightly
           name: Nightly
