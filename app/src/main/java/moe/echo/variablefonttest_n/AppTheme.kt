@@ -50,7 +50,18 @@ object AppTheme {
     fun applyToActivity(activity: Activity) {
         val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
         val seed = prefs.getString(Constants.PREF_SEED_COLOR, "").orEmpty().trim()
-        if (seed.isNotEmpty() && applySeed(activity, seed)) return
+        if (seed.isNotEmpty()) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                if (applySeed(activity, seed)) return
+            } else {
+                // API 29 及以下没有 ResourcesLoader；预设色使用静态生成的 ThemeOverlay，
+                // 任意自定义 hex 在这些版本不可用。
+                ThemePresets.find(seed)?.let { preset ->
+                    activity.theme.applyStyle(preset.styleRes, true)
+                    return
+                }
+            }
+        }
 
         val dynamicEnabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             prefs.getBoolean(Constants.PREF_DYNAMIC_COLOR, true)
