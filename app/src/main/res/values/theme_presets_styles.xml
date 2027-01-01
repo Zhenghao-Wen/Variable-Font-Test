@@ -14,7 +14,7 @@
         <item name="colorOnTertiary">@color/preset_red_on_tertiary</item>
         <item name="colorTertiaryContainer">@color/preset_red_tertiary_container</item>
         <item name="colorOnTertiaryContainer">@color/preset_red_on_tertiary_container</item>
-        <item name="colorBackground">@color/preset_red_background</item>
+        <item name="android:colorBackground">@color/preset_red_background</item>
         <item name="colorOnBackground">@color/preset_red_on_background</item>
         <item name="colorSurface">@color/preset_red_surface</item>
         <item name="colorOnSurface">@color/preset_red_on_surface</item>
@@ -51,7 +51,7 @@
         <item name="colorOnTertiary">@color/preset_pink_on_tertiary</item>
         <item name="colorTertiaryContainer">@color/preset_pink_tertiary_container</item>
         <item name="colorOnTertiaryContainer">@color/preset_pink_on_tertiary_container</item>
-        <item name="colorBackground">@color/preset_pink_background</item>
+        <item name="android:colorBackground">@color/preset_pink_background</item>
         <item name="colorOnBackground">@color/preset_pink_on_background</item>
         <item name="colorSurface">@color/preset_pink_surface</item>
         <item name="colorOnSurface">@color/preset_pink_on_surface</item>
@@ -88,7 +88,7 @@
         <item name="colorOnTertiary">@color/preset_purple_on_tertiary</item>
         <item name="colorTertiaryContainer">@color/preset_purple_tertiary_container</item>
         <item name="colorOnTertiaryContainer">@color/preset_purple_on_tertiary_container</item>
-        <item name="colorBackground">@color/preset_purple_background</item>
+        <item name="android:colorBackground">@color/preset_purple_background</item>
         <item name="colorOnBackground">@color/preset_purple_on_background</item>
         <item name="colorSurface">@color/preset_purple_surface</item>
         <item name="colorOnSurface">@color/preset_purple_on_surface</item>
@@ -125,7 +125,7 @@
         <item name="colorOnTertiary">@color/preset_deeppurple_on_tertiary</item>
         <item name="colorTertiaryContainer">@color/preset_deeppurple_tertiary_container</item>
         <item name="colorOnTertiaryContainer">@color/preset_deeppurple_on_tertiary_container</item>
-        <item name="colorBackground">@color/preset_deeppurple_background</item>
+        <item name="android:colorBackground">@color/preset_deeppurple_background</item>
         <item name="colorOnBackground">@color/preset_deeppurple_on_background</item>
         <item name="colorSurface">@color/preset_deeppurple_surface</item>
         <item name="colorOnSurface">@color/preset_deeppurple_on_surface</item>
@@ -162,7 +162,7 @@
         <item name="colorOnTertiary">@color/preset_indigo_on_tertiary</item>
         <item name="colorTertiaryContainer">@color/preset_indigo_tertiary_container</item>
         <item name="colorOnTertiaryContainer">@color/preset_indigo_on_tertiary_container</item>
-        <item name="colorBackground">@color/preset_indigo_background</item>
+        <item name="android:colorBackground">@color/preset_indigo_background</item>
         <item name="colorOnBackground">@color/preset_indigo_on_background</item>
         <item name="colorSurface">@color/preset_indigo_surface</item>
         <item name="colorOnSurface">@color/preset_indigo_on_surface</item>
@@ -199,7 +199,7 @@
         <item name="colorOnTertiary">@color/preset_blue_on_tertiary</item>
         <item name="colorTertiaryContainer">@color/preset_blue_tertiary_container</item>
         <item name="colorOnTertiaryContainer">@color/preset_blue_on_tertiary_container</item>
-        <item name="colorBackground">@color/preset_blue_background</item>
+        <item name="android:colorBackground">@color/preset_blue_background</item>
         <item name="colorOnBackground">@color/preset_blue_on_background</item>
         <item name="colorSurface">@color/preset_blue_surface</item>
         <item name="colorOnSurface">@color/preset_blue_on_surface</item>
@@ -236,7 +236,7 @@
         <item name="colorOnTertiary">@color/preset_lightblue_on_tertiary</item>
         <item name="colorTertiaryContainer">@color/preset_lightblue_tertiary_container</item>
         <item name="colorOnTertiaryContainer">@color/preset_lightblue_on_tertiary_container</item>
-        <item name="colorBackground">@color/preset_lightblue_background</item>
+        <item name="android:colorBackground">@color/preset_lightblue_background</item>
         <item name="colorOnBackground">@color/preset_lightblue_on_background</item>
         <item name="colorSurface">@color/preset_lightblue_surface</item>
         <item name="colorOnSurface">@color/preset_lightblue_on_surface</item>
@@ -273,7 +273,7 @@
         <item name="colorOnTertiary">@color/preset_cyan_on_tertiary</item>
         <item name="colorTertiaryContainer">@color/preset_cyan_tertiary_container</item>
         <item name="colorOnTertiaryContainer">@color/preset_cyan_on_tertiary_container</item>
-        <item name="colorBackground">@color/preset_cyan_background</item>
+        <item name="android:colorBackground">@color/preset_cyan_background</item>
         <item name="colorOnBackground">@color/preset_cyan_on_background</item>
         <item name="colorSurface">@color/preset_cyan_surface</item>
         <item name="colorOnSurface">@color/preset_cyan_on_surface</item>
@@ -310,7 +310,7 @@
         <item name="colorOnTertiary">@color/preset_teal_on_tertiary</item>
         <item name="colorTertiaryContainer">@color/preset_teal_tertiary_container</item>
         <item name="colorOnTertiaryContainer">@color/preset_teal_on_tertiary_container</item>
-        <item name="colorBackground">@color/preset_teal_background</item>
+        <item name="android:colorBackground">@color/preset_teal_background</item>
         <item name="colorOnBackground">@color/preset_teal_on_background</item>
         <item name="colorSurface">@color/preset_teal_surface</item>
         <item name="colorOnSurface">@color/preset_teal_on_surface</item>
@@ -347,7 +347,7 @@
         <item name="colorOnTertiary">@color/preset_green_on_tertiary</item>
         <item name="colorTertiaryContainer">@color/preset_green_tertiary_container</item>
         <item name="colorOnTertiaryContainer">@color/preset_green_on_tertiary_container</item>
-        <item name="colorBackground">@color/preset_green_background</item>
+        <item name="android:colorBackground">@color/preset_green_background</item>
         <item name="colorOnBackground">@color/preset_green_on_background</item>
         <item name="colorSurface">@color/preset_green_surface</item>
         <item name="colorOnSurface">@color/preset_green_on_surface</item>
@@ -384,7 +384,7 @@
         <item name="colorOnTertiary">@color/preset_lightgreen_on_tertiary</item>
         <item name="colorTertiaryContainer">@color/preset_lightgreen_tertiary_container</item>
         <item name="colorOnTertiaryContainer">@color/preset_lightgreen_on_tertiary_container</item>
-        <item name="colorBackground">@color/preset_lightgreen_background</item>
+        <item name="android:colorBackground">@color/preset_lightgreen_background</item>
         <item name="colorOnBackground">@color/preset_lightgreen_on_background</item>
         <item name="colorSurface">@color/preset_lightgreen_surface</item>
         <item name="colorOnSurface">@color/preset_lightgreen_on_surface</item>
@@ -421,7 +421,7 @@
         <item name="colorOnTertiary">@color/preset_lime_on_tertiary</item>
         <item name="colorTertiaryContainer">@color/preset_lime_tertiary_container</item>
         <item name="colorOnTertiaryContainer">@color/preset_lime_on_tertiary_container</item>
-        <item name="colorBackground">@color/preset_lime_background</item>
+        <item name="android:colorBackground">@color/preset_lime_background</item>
         <item name="colorOnBackground">@color/preset_lime_on_background</item>
         <item name="colorSurface">@color/preset_lime_surface</item>
         <item name="colorOnSurface">@color/preset_lime_on_surface</item>
@@ -458,7 +458,7 @@
         <item name="colorOnTertiary">@color/preset_yellow_on_tertiary</item>
         <item name="colorTertiaryContainer">@color/preset_yellow_tertiary_container</item>
         <item name="colorOnTertiaryContainer">@color/preset_yellow_on_tertiary_container</item>
-        <item name="colorBackground">@color/preset_yellow_background</item>
+        <item name="android:colorBackground">@color/preset_yellow_background</item>
         <item name="colorOnBackground">@color/preset_yellow_on_background</item>
         <item name="colorSurface">@color/preset_yellow_surface</item>
         <item name="colorOnSurface">@color/preset_yellow_on_surface</item>
@@ -495,7 +495,7 @@
         <item name="colorOnTertiary">@color/preset_amber_on_tertiary</item>
         <item name="colorTertiaryContainer">@color/preset_amber_tertiary_container</item>
         <item name="colorOnTertiaryContainer">@color/preset_amber_on_tertiary_container</item>
-        <item name="colorBackground">@color/preset_amber_background</item>
+        <item name="android:colorBackground">@color/preset_amber_background</item>
         <item name="colorOnBackground">@color/preset_amber_on_background</item>
         <item name="colorSurface">@color/preset_amber_surface</item>
         <item name="colorOnSurface">@color/preset_amber_on_surface</item>
@@ -532,7 +532,7 @@
         <item name="colorOnTertiary">@color/preset_orange_on_tertiary</item>
         <item name="colorTertiaryContainer">@color/preset_orange_tertiary_container</item>
         <item name="colorOnTertiaryContainer">@color/preset_orange_on_tertiary_container</item>
-        <item name="colorBackground">@color/preset_orange_background</item>
+        <item name="android:colorBackground">@color/preset_orange_background</item>
         <item name="colorOnBackground">@color/preset_orange_on_background</item>
         <item name="colorSurface">@color/preset_orange_surface</item>
         <item name="colorOnSurface">@color/preset_orange_on_surface</item>
@@ -569,7 +569,7 @@
         <item name="colorOnTertiary">@color/preset_deeporange_on_tertiary</item>
         <item name="colorTertiaryContainer">@color/preset_deeporange_tertiary_container</item>
         <item name="colorOnTertiaryContainer">@color/preset_deeporange_on_tertiary_container</item>
-        <item name="colorBackground">@color/preset_deeporange_background</item>
+        <item name="android:colorBackground">@color/preset_deeporange_background</item>
         <item name="colorOnBackground">@color/preset_deeporange_on_background</item>
         <item name="colorSurface">@color/preset_deeporange_surface</item>
         <item name="colorOnSurface">@color/preset_deeporange_on_surface</item>
@@ -606,7 +606,7 @@
         <item name="colorOnTertiary">@color/preset_brown_on_tertiary</item>
         <item name="colorTertiaryContainer">@color/preset_brown_tertiary_container</item>
         <item name="colorOnTertiaryContainer">@color/preset_brown_on_tertiary_container</item>
-        <item name="colorBackground">@color/preset_brown_background</item>
+        <item name="android:colorBackground">@color/preset_brown_background</item>
         <item name="colorOnBackground">@color/preset_brown_on_background</item>
         <item name="colorSurface">@color/preset_brown_surface</item>
         <item name="colorOnSurface">@color/preset_brown_on_surface</item>
@@ -643,7 +643,7 @@
         <item name="colorOnTertiary">@color/preset_grey_on_tertiary</item>
         <item name="colorTertiaryContainer">@color/preset_grey_tertiary_container</item>
         <item name="colorOnTertiaryContainer">@color/preset_grey_on_tertiary_container</item>
-        <item name="colorBackground">@color/preset_grey_background</item>
+        <item name="android:colorBackground">@color/preset_grey_background</item>
         <item name="colorOnBackground">@color/preset_grey_on_background</item>
         <item name="colorSurface">@color/preset_grey_surface</item>
         <item name="colorOnSurface">@color/preset_grey_on_surface</item>
@@ -680,7 +680,7 @@
         <item name="colorOnTertiary">@color/preset_bluegrey_on_tertiary</item>
         <item name="colorTertiaryContainer">@color/preset_bluegrey_tertiary_container</item>
         <item name="colorOnTertiaryContainer">@color/preset_bluegrey_on_tertiary_container</item>
-        <item name="colorBackground">@color/preset_bluegrey_background</item>
+        <item name="android:colorBackground">@color/preset_bluegrey_background</item>
         <item name="colorOnBackground">@color/preset_bluegrey_on_background</item>
         <item name="colorSurface">@color/preset_bluegrey_surface</item>
         <item name="colorOnSurface">@color/preset_bluegrey_on_surface</item>
