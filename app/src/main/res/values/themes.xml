@@ -16,13 +16,6 @@
     </style>
 
 
-    <!-- Switch 显式跟随主题 primary；不改 colorAccent，避免分类标题变成 Primary。 -->
-    <style name="Widget.App.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
-        <item name="thumbTint">@color/app_switch_thumb_tint</item>
-        <item name="trackTint">@color/app_switch_track_tint</item>
-        <item name="trackTintMode">src_in</item>
-    </style>
-
     <!-- Slider 样式覆盖：默认 MD3 Expressive（Widget.Material3.Slider），
          可在工具栏切换为 MD3 Legacy（Widget.Material3.Slider.Legacy）。 -->
     <style name="ThemeOverlay.App.Slider.Expressive" parent="">
