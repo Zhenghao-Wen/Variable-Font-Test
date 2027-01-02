@@ -82,13 +82,30 @@ object AppTheme {
         } else {
             ThemePresets.find(prefs.getString(Constants.PREF_SEED_COLOR, ""))
         }
-        val target = preset?.id ?: "default"
+        val night = when (prefs.getString(Constants.PREF_THEME_MODE, MODE_SYSTEM)) {
+            MODE_DARK -> true
+            MODE_LIGHT -> false
+            else -> (context.resources.configuration.uiMode and
+                android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+        }
+        val target = if (preset == null) {
+            "default"
+        } else if (night) {
+            preset.id + "_dark"
+        } else {
+            preset.id
+        }
 
         val packageManager = context.packageManager
         val packageName = context.packageName
         val aliases = buildList {
             add("default" to "MainActivityDefault")
-            ThemePresets.all.forEach { add(it.id to "MainActivityPreset${it.id.replaceFirstChar { c -> c.uppercaseChar() }}") }
+            ThemePresets.all.forEach { preset ->
+                val cap = preset.id.replaceFirstChar { c -> c.uppercaseChar() }
+                add(preset.id to "MainActivityPreset$cap")
+                add(preset.id + "_dark" to "MainActivityPreset${cap}Dark")
+            }
         }
         aliases.forEach { (id, aliasName) ->
             val component = ComponentName(packageName, "$packageName.$aliasName")
