@@ -56,6 +56,16 @@ object OtFeatureNames {
         "jp04" to R.string.ot_feature_jp04,
         "hojo" to R.string.ot_feature_hojo,
         "locl" to R.string.ot_feature_locl,
+        "ccmp" to R.string.ot_feature_ccmp,
+        "vkrn" to R.string.ot_feature_vkrn,
+        "hist" to R.string.ot_feature_hist,
+        "ornm" to R.string.ot_feature_ornm,
+        "opbd" to R.string.ot_feature_opbd,
+        "rvrn" to R.string.ot_feature_rvrn,
+        "init" to R.string.ot_feature_init,
+        "medi" to R.string.ot_feature_medi,
+        "fina" to R.string.ot_feature_fina,
+        "isol" to R.string.ot_feature_isol,
     )
 
     private val NUMBERED = Regex("^(ss|cv)(\\d{2})$")

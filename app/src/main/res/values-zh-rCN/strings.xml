@@ -241,4 +241,14 @@
     <string name="ot_feature_locl">本地化字形</string>
     <string name="ot_feature_ss">样式集 %1$d</string>
     <string name="ot_feature_cv">字符变体 %1$d</string>
+    <string name="ot_feature_ccmp">字形组合 / 分解</string>
+    <string name="ot_feature_vkrn">竖排字距调整</string>
+    <string name="ot_feature_hist">历史字形</string>
+    <string name="ot_feature_ornm">花饰 / 装饰字形</string>
+    <string name="ot_feature_opbd">光学边界</string>
+    <string name="ot_feature_rvrn">必需变体替代字形</string>
+    <string name="ot_feature_init">首字形</string>
+    <string name="ot_feature_medi">中字形</string>
+    <string name="ot_feature_fina">尾字形</string>
+    <string name="ot_feature_isol">独立字形</string>
 </resources>
