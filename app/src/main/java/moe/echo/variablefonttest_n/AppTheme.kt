@@ -49,20 +49,6 @@ object AppTheme {
     /** 必须在 Activity.onCreate 的 super.onCreate 之前调用。 */
     fun applyToActivity(activity: Activity) {
         val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
-        val seed = prefs.getString(Constants.PREF_SEED_COLOR, "").orEmpty().trim()
-        if (seed.isNotEmpty()) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                if (applySeed(activity, seed)) return
-            } else {
-                // API 29 及以下没有 ResourcesLoader；预设色使用静态生成的 ThemeOverlay，
-                // 任意自定义 hex 在这些版本不可用。
-                ThemePresets.find(seed)?.let { preset ->
-                    activity.theme.applyStyle(preset.styleRes, true)
-                    return
-                }
-            }
-        }
-
         val dynamicEnabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             prefs.getBoolean(Constants.PREF_DYNAMIC_COLOR, true)
         if (dynamicEnabled) {
@@ -74,7 +60,30 @@ object AppTheme {
                     true
                 )
             }
+            return
         }
+
+        val seed = prefs.getString(Constants.PREF_SEED_COLOR, "").orEmpty().trim()
+        if (seed.isEmpty()) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            applySeed(activity, seed)
+        } else {
+            // API 29 及以下没有 ResourcesLoader；预设色使用静态生成的 ThemeOverlay，
+            // 任意自定义 hex 在这些版本不可用。
+            ThemePresets.find(seed)?.let { preset ->
+                activity.theme.applyStyle(preset.styleRes, true)
+            }
+        }
+    }
+
+    /** 主题相关偏好快照，用于 Activity 返回前台时判断是否需要重建。 */
+    fun stateSignature(context: Context): String {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        return listOf(
+            prefs.getString(Constants.PREF_THEME_MODE, MODE_SYSTEM),
+            prefs.getBoolean(Constants.PREF_DYNAMIC_COLOR, true),
+            prefs.getString(Constants.PREF_SEED_COLOR, "")
+        ).joinToString("|")
     }
 
     private fun applySeed(activity: Activity, seed: String): Boolean {

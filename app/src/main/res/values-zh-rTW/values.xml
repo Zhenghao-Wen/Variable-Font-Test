@@ -94,6 +94,7 @@
     <string name="check_update_no_update">無可用更新</string>
     <string name="check_update_untraceable">無法追溯目前版本的來源</string>
     <string name="check_update_published_at">發佈時間：%1$s</string>
+    <string name="check_update_commits_ahead">領先目前版本：%1$d 個提交</string>
     <string name="check_update_confirm">確認</string>
     <string name="check_update_view">檢視</string>
     <string name="pref_source_code">原始碼</string>

@@ -32,6 +32,7 @@ class MainActivity : AppCompatActivity() {
     private var dividerDragging = false
     private var dividerDownRawX = 0f
     private var uiState: List<Boolean>? = null
+    private var themeState: String? = null
 
     private lateinit var mainLayout: ConstraintLayout
     private lateinit var splitGuideline: Guideline
@@ -60,6 +61,13 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        val currentThemeState = AppTheme.stateSignature(this)
+        val previousThemeState = themeState
+        themeState = currentThemeState
+        if (previousThemeState != null && previousThemeState != currentThemeState) {
+            recreate()
+            return
+        }
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
         val state = listOf(
             prefs.getBoolean(Constants.PREF_SHOW_SLIDER_VALUE_LABEL, true),

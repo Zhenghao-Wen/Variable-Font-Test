@@ -77,6 +77,11 @@ class SettingsFragment : PreferenceFragmentCompat() {
         val dynamicColorPreference = findPreference<SwitchPreferenceCompat>(
             Constants.PREF_DYNAMIC_COLOR
         )
+        val seedColorPreference = findPreference<Preference>(Constants.PREF_SEED_COLOR)
+        fun syncCustomColorVisibility(dynamicEnabled: Boolean) {
+            seedColorPreference?.isVisible =
+                !(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && dynamicEnabled)
+        }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             dynamicColorPreference?.apply {
                 isChecked = false
@@ -85,15 +90,18 @@ class SettingsFragment : PreferenceFragmentCompat() {
             }
         } else {
             dynamicColorPreference?.setOnPreferenceChangeListener { _, newValue ->
+                val enabled = newValue as Boolean
                 PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
-                    .putBoolean(Constants.PREF_DYNAMIC_COLOR, newValue as Boolean)
+                    .putBoolean(Constants.PREF_DYNAMIC_COLOR, enabled)
                     .apply()
+                syncCustomColorVisibility(enabled)
                 requireActivity().recreate()
                 true
             }
         }
+        syncCustomColorVisibility(dynamicColorPreference?.isChecked == true)
 
-        findPreference<Preference>(Constants.PREF_SEED_COLOR)?.apply {
+        seedColorPreference?.apply {
             setOnPreferenceClickListener {
                 showSeedColorDialog()
                 true
@@ -163,13 +171,14 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
         // 当前 dev 包体对应的 commit 已被发布为稳定版（允许 RC 版本名）。
         if (stable != null && stableSha != null && currentInDev && stableSha == currentFull) {
-            return UpdateResult.Available(stable)
+            return UpdateResult.Available(stable.copy(commitsAhead = 0))
         }
         // 否则若 nightly 指向比当前更新的 commit，则提示 nightly。
-        if (nightly != null && nightlySha != null &&
-            compareStatus(currentFull, nightlySha) == "ahead"
-        ) {
-            return UpdateResult.Available(nightly)
+        if (nightly != null && nightlySha != null) {
+            val info = compareInfo(currentFull, nightlySha)
+            if (info?.first == "ahead") {
+                return UpdateResult.Available(nightly.copy(commitsAhead = info.second))
+            }
         }
         if (!currentInDev) return UpdateResult.Untraceable
         return UpdateResult.NoUpdate
@@ -206,9 +215,15 @@ class SettingsFragment : PreferenceFragmentCompat() {
         return JSONObject(body).optString("sha").takeIf { it.isNotBlank() }
     }
 
-    private fun compareStatus(base: String, head: String): String? {
+    private fun compareStatus(base: String, head: String): String? =
+        compareInfo(base, head)?.first
+
+    private fun compareInfo(base: String, head: String): Pair<String, Int?>? {
         val body = apiGet("compare/$base...$head", allowNotFound = true) ?: return null
-        return JSONObject(body).optString("status").takeIf { it.isNotBlank() }
+        val json = JSONObject(body)
+        val status = json.optString("status").takeIf { it.isNotBlank() } ?: return null
+        val aheadBy = json.optInt("ahead_by", -1).takeIf { it >= 0 }
+        return status to aheadBy
     }
 
     private fun apiGet(path: String, allowNotFound: Boolean = false): String? {
@@ -369,10 +384,18 @@ class SettingsFragment : PreferenceFragmentCompat() {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(release.name.ifBlank { release.tag })
             .setMessage(
-                getString(
-                    R.string.check_update_published_at,
-                    formatPublishedAt(release.publishedAt)
-                )
+                buildString {
+                    append(
+                        getString(
+                            R.string.check_update_published_at,
+                            formatPublishedAt(release.publishedAt)
+                        )
+                    )
+                    release.commitsAhead?.let { count ->
+                        append("\n")
+                        append(getString(R.string.check_update_commits_ahead, count))
+                    }
+                }
             )
             .setPositiveButton(R.string.check_update_confirm, null)
             .setNeutralButton(R.string.check_update_view) { _, _ ->
@@ -388,7 +411,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
         val tag: String,
         val htmlUrl: String,
         val publishedAt: String,
-        val isNightly: Boolean
+        val isNightly: Boolean,
+        val commitsAhead: Int? = null
     )
 
     private sealed class UpdateResult {
