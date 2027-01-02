@@ -65,8 +65,6 @@
     <string name="preset_color_brown">棕色</string>
     <string name="preset_color_grey">灰色</string>
     <string name="preset_color_bluegrey">藍灰</string>
-    <string name="theme_chips_more">更多</string>
-    <string name="theme_chips_less">更少</string>
     <string name="pref_category_theme">主題</string>
     <string name="pref_theme_mode">應用程式主題</string>
     <string name="theme_mode_system">跟隨系統</string>

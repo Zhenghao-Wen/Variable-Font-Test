@@ -21,13 +21,5 @@
             app:chipSpacingVertical="4dp"
             app:singleSelection="true" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/theme_preset_toggle"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="start"
-            android:text="@string/theme_chips_more" />
-
     </LinearLayout>
 </ScrollView>

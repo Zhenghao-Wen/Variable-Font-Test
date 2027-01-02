@@ -18,7 +18,6 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreferenceCompat
-import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -270,24 +269,6 @@ class SettingsFragment : PreferenceFragmentCompat() {
         val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
         val dialogView = layoutInflater.inflate(R.layout.dialog_theme_color, null)
         val chipGroup = dialogView.findViewById<ChipGroup>(R.id.theme_preset_chips)
-        val toggle = dialogView.findViewById<MaterialButton>(R.id.theme_preset_toggle)
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            chipGroup.visibility = View.GONE
-            toggle.visibility = View.VISIBLE
-            toggle.text = getString(R.string.theme_chips_more)
-            toggle.setOnClickListener {
-                val expanded = chipGroup.visibility == View.VISIBLE
-                chipGroup.visibility = if (expanded) View.GONE else View.VISIBLE
-                toggle.text = getString(
-                    if (expanded) R.string.theme_chips_more else R.string.theme_chips_less
-                )
-            }
-        } else {
-            chipGroup.visibility = View.VISIBLE
-            toggle.visibility = View.GONE
-        }
-
         val current = prefs.getString(Constants.PREF_SEED_COLOR, "").orEmpty()
 
         ThemePresets.all.forEach { preset ->
