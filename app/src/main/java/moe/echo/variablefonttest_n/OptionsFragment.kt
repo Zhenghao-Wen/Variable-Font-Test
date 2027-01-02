@@ -239,6 +239,7 @@ class OptionsFragment : PreferenceFragmentCompat() {
                 val preference = when (typeValues[selectedItemPosition]) {
                     Constants.ADD_FEATURE_TYPE_SWITCH ->
                         SwitchPreferenceCompat(preferenceScreen.context).apply {
+                            widgetLayoutResource = R.layout.preference_widget_app_switch
                             icon = ContextCompat.getDrawable(
                                 preferenceScreen.context,
                                 R.drawable.ic_baseline_blank_24
@@ -750,6 +751,7 @@ class OptionsFragment : PreferenceFragmentCompat() {
                         SwitchPreferenceCompat(requireContext()).apply {
                             this.key = key
                             title = key
+                            widgetLayoutResource = R.layout.preference_widget_app_switch
                             icon = ContextCompat.getDrawable(
                                 requireContext(),
                                 R.drawable.ic_baseline_blank_24

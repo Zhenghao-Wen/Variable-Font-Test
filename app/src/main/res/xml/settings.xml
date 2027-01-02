@@ -9,6 +9,7 @@
         android:iconSpaceReserved="true">
 
         <SwitchPreferenceCompat
+            android:widgetLayout="@layout/preference_widget_app_switch"
             android:key="keep_params_on_launch"
             android:title="@string/keep_params_on_launch"
             android:icon="@drawable/ic_baseline_save_24"
@@ -34,6 +35,7 @@
             android:iconSpaceReserved="true" />
 
         <SwitchPreferenceCompat
+            android:widgetLayout="@layout/preference_widget_app_switch"
             android:key="dynamic_color"
             android:title="@string/pref_dynamic_color"
             android:summary="@string/pref_dynamic_color_summary"
@@ -57,12 +59,14 @@
         android:iconSpaceReserved="true">
 
         <SwitchPreferenceCompat
+            android:widgetLayout="@layout/preference_widget_app_switch"
             android:key="show_slider_value_label"
             android:title="@string/show_slider_value_label"
             android:defaultValue="true"
             android:iconSpaceReserved="true" />
 
         <SwitchPreferenceCompat
+            android:widgetLayout="@layout/preference_widget_app_switch"
             android:key="show_slider_value_label_always"
             android:title="@string/show_slider_value_label_always"
             android:defaultValue="false"
@@ -70,12 +74,14 @@
             android:iconSpaceReserved="true" />
 
         <SwitchPreferenceCompat
+            android:widgetLayout="@layout/preference_widget_app_switch"
             android:key="show_slider_ticks"
             android:title="@string/show_slider_ticks"
             android:defaultValue="false"
             android:iconSpaceReserved="true" />
 
         <SwitchPreferenceCompat
+            android:widgetLayout="@layout/preference_widget_app_switch"
             android:key="use_legacy_slider"
             android:title="@string/use_legacy_slider"
             android:defaultValue="false"

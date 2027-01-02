@@ -5,7 +5,7 @@
     android:viewportWidth="192"
     android:viewportHeight="192">
     <path
-        android:fillColor="@color/preset_lime_secondary_container"
+        android:fillColor="@color/preset_lime_icon_secondary_container"
         android:pathData="M0,0h192v192h-192z" />
     <group
         android:scaleX="0.50"
@@ -14,7 +14,7 @@
         android:translateY="49">
         <path
             android:pathData="M59,142 L23,54 M59,142 L95,54 M123,142 V60 A6,6 0 0,1 129,54 H169 M123,98 H161"
-            android:strokeColor="@color/preset_lime_secondary"
+            android:strokeColor="@color/preset_lime_icon_secondary"
             android:strokeWidth="14"
             android:strokeLineCap="round" />
     </group>

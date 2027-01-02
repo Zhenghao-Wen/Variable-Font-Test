@@ -131,6 +131,7 @@
         android:iconSpaceReserved="true">
 
         <SwitchPreferenceCompat
+            android:widgetLayout="@layout/preference_widget_app_switch"
             android:key="chwsFeature"
             android:icon="@drawable/ic_baseline_blank_24"
             android:iconSpaceReserved="true"
@@ -140,6 +141,7 @@
             android:persistent="false" />
 
         <SwitchPreferenceCompat
+            android:widgetLayout="@layout/preference_widget_app_switch"
             android:key="haltFeature"
             android:icon="@drawable/ic_baseline_blank_24"
             android:iconSpaceReserved="true"
@@ -149,6 +151,7 @@
             android:persistent="false" />
 
         <SwitchPreferenceCompat
+            android:widgetLayout="@layout/preference_widget_app_switch"
             android:key="fracFeature"
             android:icon="@drawable/ic_baseline_blank_24"
             android:iconSpaceReserved="true"
