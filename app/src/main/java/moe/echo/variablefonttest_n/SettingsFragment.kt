@@ -91,11 +91,13 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 if (!enabled) {
                     // 关闭动态色时先选配色，确认后只重启一次；取消则保持动态色开启。
                     val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
-                    val currentPreset = ThemePresets.find(prefs.getString(Constants.PREF_SEED_COLOR, ""))
-                    showSeedColorDialog(currentPreset?.id ?: "deeppurple") { value ->
+                    showSeedColorDialog("deeppurple") { value ->
+                        val selectedValue = value.ifEmpty {
+                            ThemePresets.findById("deeppurple")?.hex.orEmpty()
+                        }
                         prefs.edit()
                             .putBoolean(Constants.PREF_DYNAMIC_COLOR, false)
-                            .putString(Constants.PREF_SEED_COLOR, value)
+                            .putString(Constants.PREF_SEED_COLOR, selectedValue)
                             .apply()
                         syncCustomColorVisibility(false)
                         AppTheme.syncLauncherIcon(requireContext())
