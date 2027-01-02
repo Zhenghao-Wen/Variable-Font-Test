@@ -13,27 +13,10 @@
         android:paddingEnd="24dp"
         android:paddingBottom="8dp">
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/theme_seed_input_layout"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:expandedHintEnabled="true"
-            app:hintAnimationEnabled="true">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/theme_seed_input"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp" />
-
-        </com.google.android.material.textfield.TextInputLayout>
-
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/theme_preset_chips"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
             app:chipSpacingHorizontal="8dp"
             app:chipSpacingVertical="4dp"
             app:singleSelection="true" />

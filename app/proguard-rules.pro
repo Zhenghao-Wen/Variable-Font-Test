@@ -47,14 +47,6 @@
     java.lang.Object readResolve();
 }
 
-# AppTheme uses Material's ColorResourcesOverride to apply custom seed colors.
--keep class com.google.android.material.color.ColorResourcesOverride { *; }
--keep class com.google.android.material.color.ResourcesLoaderColorResourcesOverride { *; }
--keep class com.google.android.material.color.ResourcesLoaderUtils { *; }
--keep class com.google.android.material.color.ColorResourcesLoaderCreator { *; }
--keep class com.google.android.material.color.ColorResourcesTableCreator { *; }
--keep class com.google.android.material.color.MaterialColorUtilitiesHelper { *; }
-
 # SliderPreference applies tabular figures to Material Slider's floating label.
 # These private fields/methods are accessed by reflection; keep their names in R8 builds.
 -keepclassmembers class com.google.android.material.slider.BaseSlider {

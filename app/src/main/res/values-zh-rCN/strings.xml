@@ -87,9 +87,6 @@
     <string name="pref_dynamic_color_summary">API 31 以下不支持</string>
     <string name="pref_seed_color">选取自定义主题色</string>
     <string name="pref_seed_color_summary">也会用于应用图标</string>
-    <string name="pref_seed_color_unset">默认</string>
-    <string name="pref_seed_color_hint">#RRGGBB</string>
-    <string name="pref_seed_color_invalid">无效的十六进制颜色值</string>
     <string name="pref_apply">应用</string>
     <string name="pref_category_behavior">行为</string>
     <string name="pref_category_interface">界面</string>

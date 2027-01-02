@@ -8,13 +8,11 @@ import android.view.View
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.graphics.ColorUtils
 import androidx.core.os.LocaleListCompat
-import androidx.core.widget.doAfterTextChanged
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
@@ -24,7 +22,6 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.textfield.TextInputLayout
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -71,6 +68,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 .putString(Constants.PREF_THEME_MODE, value)
                 .apply()
             AppTheme.applyNightModeValue(value)
+            AppTheme.syncLauncherIcon(requireContext())
             true
         }
 
@@ -95,6 +93,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
                     .putBoolean(Constants.PREF_DYNAMIC_COLOR, enabled)
                     .apply()
                 syncCustomColorVisibility(enabled)
+                AppTheme.syncLauncherIcon(requireContext())
                 requireActivity().recreate()
                 true
             }
@@ -270,16 +269,12 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private fun showSeedColorDialog() {
         val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
         val dialogView = layoutInflater.inflate(R.layout.dialog_theme_color, null)
-        val inputLayout = dialogView.findViewById<TextInputLayout>(R.id.theme_seed_input_layout)
-        val editText = dialogView.findViewById<EditText>(R.id.theme_seed_input)
         val chipGroup = dialogView.findViewById<ChipGroup>(R.id.theme_preset_chips)
         val toggle = dialogView.findViewById<MaterialButton>(R.id.theme_preset_toggle)
 
-        val textInputSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-        inputLayout.visibility = if (textInputSupported) View.VISIBLE else View.GONE
-        if (textInputSupported) {
-            toggle.visibility = View.VISIBLE
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             chipGroup.visibility = View.GONE
+            toggle.visibility = View.VISIBLE
             toggle.text = getString(R.string.theme_chips_more)
             toggle.setOnClickListener {
                 val expanded = chipGroup.visibility == View.VISIBLE
@@ -289,21 +284,11 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 )
             }
         } else {
-            toggle.visibility = View.GONE
             chipGroup.visibility = View.VISIBLE
+            toggle.visibility = View.GONE
         }
 
-        val chips = HashMap<String, Chip>()
-        var updatingSelection = true
-
-        fun setSelection(hex: String?) {
-            updatingSelection = true
-            chipGroup.clearCheck()
-            ThemePresets.find(hex)?.let { preset ->
-                chips[preset.hex.uppercase()]?.isChecked = true
-            }
-            updatingSelection = false
-        }
+        val current = prefs.getString(Constants.PREF_SEED_COLOR, "").orEmpty()
 
         ThemePresets.all.forEach { preset ->
             val color = Color.parseColor(preset.hex)
@@ -320,32 +305,11 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 chipBackgroundColor = ColorStateList.valueOf(color)
                 setTextColor(foreground)
                 checkedIconTint = ColorStateList.valueOf(foreground)
-                setOnCheckedChangeListener { _, checked ->
-                    if (checked && !updatingSelection) {
-                        val hex = tag as String
-                        inputLayout.error = null
-                        updatingSelection = true
-                        editText.setText(hex)
-                        editText.setSelection(hex.length)
-                        updatingSelection = false
-                    }
+                if (preset.hex.equals(current, ignoreCase = true)) {
+                    isChecked = true
                 }
             }
-            chips[preset.hex.uppercase()] = chip
             chipGroup.addView(chip)
-        }
-
-        inputLayout.hint = getString(R.string.pref_seed_color_hint)
-        val current = prefs.getString(Constants.PREF_SEED_COLOR, "").orEmpty()
-        editText.setText(current)
-        editText.setSelection(editText.text?.length ?: 0)
-        setSelection(current)
-
-        editText.doAfterTextChanged { text ->
-            if (!updatingSelection) {
-                inputLayout.error = null
-                setSelection(text?.toString())
-            }
         }
 
         val dialog = MaterialAlertDialogBuilder(requireContext())
@@ -356,26 +320,15 @@ class SettingsFragment : PreferenceFragmentCompat() {
             .show()
 
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-            val value = if (textInputSupported) {
-                val normalized = AppTheme.normalizeSeedColor(
-                    editText.text?.toString().orEmpty()
-                )
-                if (normalized == null) {
-                    inputLayout.error = getString(R.string.pref_seed_color_invalid)
-                    return@setOnClickListener
-                }
-                normalized
+            val selectedId = chipGroup.checkedChipId
+            val value = if (selectedId == View.NO_ID) {
+                ""
             } else {
-                val selectedId = chipGroup.checkedChipId
-                if (selectedId == View.NO_ID) {
-                    ""
-                } else {
-                    dialogView.findViewById<Chip>(selectedId).tag as? String ?: ""
-                }
+                dialogView.findViewById<Chip>(selectedId).tag as? String ?: ""
             }
-            inputLayout.error = null
             prefs.edit().putString(Constants.PREF_SEED_COLOR, value).apply()
             dialog.dismiss()
+            AppTheme.syncLauncherIcon(requireContext())
             requireActivity().recreate()
         }
     }
