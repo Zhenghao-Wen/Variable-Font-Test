@@ -7,7 +7,6 @@
 
         <!-- Apply MD3 preference theme with dialog styling -->
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
-        <item name="switchStyle">@style/Widget.App.Switch</item>
         <!-- MD3 dialog styling: BOTH prefixed and non-prefixed for full coverage -->
         <item name="android:dialogTheme">@style/ThemeOverlay.Material3.MaterialAlertDialog</item>
         <item name="android:alertDialogTheme">@style/ThemeOverlay.Material3.MaterialAlertDialog</item>
@@ -18,7 +17,7 @@
 
 
     <!-- Switch 显式跟随主题 primary；不改 colorAccent，避免分类标题变成 Primary。 -->
-    <style name="Widget.App.Switch" parent="Widget.Material3.CompoundButton.Switch">
+    <style name="Widget.App.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
         <item name="thumbTint">@color/app_switch_thumb_tint</item>
         <item name="trackTint">@color/app_switch_track_tint</item>
         <item name="trackTintMode">src_in</item>

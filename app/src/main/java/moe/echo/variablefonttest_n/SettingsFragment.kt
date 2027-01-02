@@ -88,13 +88,29 @@ class SettingsFragment : PreferenceFragmentCompat() {
         } else {
             dynamicColorPreference?.setOnPreferenceChangeListener { _, newValue ->
                 val enabled = newValue as Boolean
-                PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
-                    .putBoolean(Constants.PREF_DYNAMIC_COLOR, enabled)
-                    .apply()
-                syncCustomColorVisibility(enabled)
-                AppTheme.syncLauncherIcon(requireContext())
-                requireActivity().recreate()
-                true
+                if (!enabled) {
+                    // 关闭动态色时先选配色，确认后只重启一次；取消则保持动态色开启。
+                    val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
+                    val currentPreset = ThemePresets.find(prefs.getString(Constants.PREF_SEED_COLOR, ""))
+                    showSeedColorDialog(currentPreset?.id ?: "deeppurple") { value ->
+                        prefs.edit()
+                            .putBoolean(Constants.PREF_DYNAMIC_COLOR, false)
+                            .putString(Constants.PREF_SEED_COLOR, value)
+                            .apply()
+                        syncCustomColorVisibility(false)
+                        AppTheme.syncLauncherIcon(requireContext())
+                        requireActivity().recreate()
+                    }
+                    false
+                } else {
+                    PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
+                        .putBoolean(Constants.PREF_DYNAMIC_COLOR, true)
+                        .apply()
+                    syncCustomColorVisibility(true)
+                    AppTheme.syncLauncherIcon(requireContext())
+                    requireActivity().recreate()
+                    true
+                }
             }
         }
         syncCustomColorVisibility(dynamicColorPreference?.isChecked == true)
@@ -265,11 +281,18 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
     }
 
-    private fun showSeedColorDialog() {
+    private fun showSeedColorDialog(
+        initialPresetId: String? = null,
+        onApplied: ((String) -> Unit)? = null
+    ) {
         val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
         val dialogView = layoutInflater.inflate(R.layout.dialog_theme_color, null)
         val chipGroup = dialogView.findViewById<ChipGroup>(R.id.theme_preset_chips)
-        val current = prefs.getString(Constants.PREF_SEED_COLOR, "").orEmpty()
+        val current = if (initialPresetId != null) {
+            ThemePresets.findById(initialPresetId)?.hex.orEmpty()
+        } else {
+            prefs.getString(Constants.PREF_SEED_COLOR, "").orEmpty()
+        }
 
         ThemePresets.all.forEach { preset ->
             val color = Color.parseColor(preset.hex)
@@ -307,10 +330,14 @@ class SettingsFragment : PreferenceFragmentCompat() {
             } else {
                 dialogView.findViewById<Chip>(selectedId).tag as? String ?: ""
             }
-            prefs.edit().putString(Constants.PREF_SEED_COLOR, value).apply()
             dialog.dismiss()
-            AppTheme.syncLauncherIcon(requireContext())
-            requireActivity().recreate()
+            if (onApplied != null) {
+                onApplied(value)
+            } else {
+                prefs.edit().putString(Constants.PREF_SEED_COLOR, value).apply()
+                AppTheme.syncLauncherIcon(requireContext())
+                requireActivity().recreate()
+            }
         }
     }
 
